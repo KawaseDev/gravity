@@ -1,0 +1,25 @@
+// Recovered from language-server.exe @ 0x14430a193 len=1089
+// Original go pkg: google3/google/api/visibility_go_proto
+syntax = "proto3";
+
+package google.api;
+
+option go_package = "google.golang.org/genproto/googleapis/api/visibility;visibility";
+
+import "net/proto2/proto/descriptor.proto";
+
+message Visibility {
+  repeated google.api.VisibilityRule rules = 1;
+}
+
+message VisibilityRule {
+  enum FailureMode {
+    FAILURE_MODE_UNSPECIFIED = 0;
+    FALLBACK_PUBLIC = 1;
+    FAIL_CLOSED = 2;
+  }
+  string selector = 1;
+  string restriction = 2;
+  google.api.VisibilityRule.FailureMode failure_mode = 4;
+  reserved 3;
+}

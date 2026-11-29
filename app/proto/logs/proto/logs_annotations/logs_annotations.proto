@@ -1,0 +1,18 @@
+// Losslessly reconstructed from embedded FileDescriptorProto in Antigravity v2.34.0
+syntax = "proto3";
+
+package logs_proto;
+
+enum TombstoneType {
+  TOMBSTONE_UNSPECIFIED = 0;
+  TOMBSTONE_RETAIN = 1;
+  TOMBSTONE_DROP = 2;
+}
+
+message MessageDetails {
+  message Type {
+    string source_type = 1;
+    string log_type = 2;
+  }
+  repeated logs_proto.MessageDetails.Type may_appear_in = 1;
+}

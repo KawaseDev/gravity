@@ -1,0 +1,22 @@
+// Recovered from language-server.exe @ 0x144322e65 len=1392
+// Original go pkg: google3/privacy/data_governance/attributes/proto/trusted_core_access_go_proto
+syntax = "proto3";
+
+package privacy.data_governance.attributes;
+
+import "google/api/inclusion.proto";
+import "privacy/data_governance/attributes/proto/classification.proto";
+
+message TrustedCoreAccess {
+  message Rpc {
+    enum TcaStatus {
+      TCA_STATUS_UNDEFINED = 0;
+      NOT_ANNOTATION_COMPATIBLE = 1;
+      NO_ACCESS_IN_SCOPE = 2;
+      PRIVILEGED_ACCESS_IN_SCOPE = 3;
+      ALTERNATE_AUDITING_OR_COMPLIANCE_ESTABLISHED = 4;
+    }
+    optional privacy.data_governance.attributes.TrustedCoreAccess.Rpc.TcaStatus tca_status = 1;
+  }
+  optional privacy.data_governance.attributes.TrustedCoreAccess.Rpc rpc = 1;
+}

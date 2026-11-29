@@ -1,0 +1,12 @@
+// Recovered from language-server.exe @ 0x1442a92c5 len=198
+// Original go pkg: google3/learning/genai/beyond/files/proto/extended_file_metadata_go_proto
+edition = "2023";
+
+package beyond.files;
+
+message ExtendedFileMetadata {
+  extensions 1001 to 1009;
+  extensions 1011 to max;
+  reserved 1000;
+  reserved 1010;
+}

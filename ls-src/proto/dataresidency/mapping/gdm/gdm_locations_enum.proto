@@ -1,0 +1,13 @@
+// Recovered from language-server.exe @ 0x1442edd98 len=774
+// Original go pkg: google3/dataresidency/mapping/gdm/gdm_locations_enum_go_proto
+syntax = "proto3";
+
+package data_residency.mapping.gdm;
+
+import "google/api/inclusion.proto";
+import "privacy/data_governance/attributes/proto/classification.proto";
+
+enum GDMDataResidencyLocation {
+  GDM_DATA_RESIDENCY_LOCATION_UNSPECIFIED = 0;
+  US = 1;
+}

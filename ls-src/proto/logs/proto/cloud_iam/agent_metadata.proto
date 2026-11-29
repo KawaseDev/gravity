@@ -1,0 +1,13 @@
+// Recovered from language-server.exe @ 0x1442baf0b len=288
+// Original go pkg: google3/logs/proto/cloud_iam/agent_metadata_go_proto
+edition = "2023";
+
+package logs.proto.cloud_iam;
+
+import "google/api/inclusion.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+message AgentMetadata {
+  string agent_name = 2;
+  reserved 1;
+}

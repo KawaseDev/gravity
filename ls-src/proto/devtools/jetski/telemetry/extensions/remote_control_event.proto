@@ -1,0 +1,38 @@
+// Recovered from language-server.exe @ 0x1443218c9 len=1374
+// Original go pkg: google3/devtools/jetski/telemetry/extensions/jetski_telemetry_extensions_go_proto
+edition = "2023";
+
+package devtools.jetski.telemetry.extensions;
+
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+message RemoteControlEvent {
+  enum EventType {
+    EVENT_TYPE_UNSPECIFIED = 0;
+    EVENT_TYPE_SESSION_START = 1;
+    EVENT_TYPE_SESSION_END = 2;
+    EVENT_TYPE_RECONNECT_ATTEMPT = 3;
+    EVENT_TYPE_CONNECT_FAILED = 4;
+    EVENT_TYPE_PROXY_COMMAND = 5;
+    EVENT_TYPE_STREAM_PROXY_COMMAND = 6;
+    EVENT_TYPE_WEBRTC_ATTEMPT = 7;
+    EVENT_TYPE_WEBRTC_CONNECTED = 8;
+    EVENT_TYPE_WEBRTC_FALLBACK = 9;
+    EVENT_TYPE_WEBRTC_DISCONNECTED = 10;
+    EVENT_TYPE_WEBRTC_HEARTBEAT = 11;
+  }
+  devtools.jetski.telemetry.extensions.RemoteControlEvent.EventType event_type = 1;
+  string instance_id = 2;
+  string protocol_version = 3;
+  string client_version = 4;
+  int64 duration_ms = 5;
+  string disconnect_reason = 6;
+  int32 reconnect_attempt = 7;
+  string error_category = 8;
+  string rpc_path = 9;
+  string route = 10;
+  string status = 11;
+  int64 command_count = 12;
+  string webrtc_connection_type = 13;
+  int64 webrtc_command_error_count = 14;
+}

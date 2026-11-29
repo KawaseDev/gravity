@@ -1,0 +1,9 @@
+// Recovered from language-server.exe @ 0x1442b8cee len=274
+// Original go pkg: google3/google/api/type_override_go_proto
+syntax = "proto3";
+
+package google.api;
+
+option go_package = "google.golang.org/genproto/googleapis/api/annotations;annotations";
+
+import "net/proto2/proto/descriptor.proto";

@@ -1,0 +1,14 @@
+// Recovered from language-server.exe @ 0x1442b74ba len=264
+// Original go pkg: google3/google/type/expr_go_proto
+syntax = "proto3";
+
+package google.type;
+
+option go_package = "google.golang.org/genproto/googleapis/type/expr;expr";
+
+message Expr {
+  string expression = 1;
+  string title = 2;
+  string description = 3;
+  string location = 4;
+}

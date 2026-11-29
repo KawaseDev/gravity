@@ -1,0 +1,20 @@
+// Recovered from language-server.exe @ 0x1442d1dba len=479
+// Original go pkg: google3/google/api/service_config_go_proto
+syntax = "proto3";
+
+package google.api;
+
+option go_package = "google.golang.org/genproto/googleapis/api/serviceconfig;serviceconfig";
+
+import "google/api/inclusion.proto";
+import "google/api/visibility.proto";
+
+message Census {
+  repeated google.api.CensusRule rules = 1;
+}
+
+message CensusRule {
+  string selector = 1;
+  string product_cui = 2;
+  bool log_product_cui = 3;
+}

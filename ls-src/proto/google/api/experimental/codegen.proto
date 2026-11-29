@@ -1,0 +1,17 @@
+// Recovered from language-server.exe @ 0x1442c1c21 len=340
+// Original go pkg: google3/google/api/service_config_go_proto
+syntax = "proto2";
+
+package google.api;
+
+import "google/api/inclusion.proto";
+
+message Codegen {
+  repeated google.api.CodegenRule rules = 1;
+}
+
+message CodegenRule {
+  optional string selector = 1;
+  optional string json_name = 2;
+  optional bool resource_reference = 3;
+}

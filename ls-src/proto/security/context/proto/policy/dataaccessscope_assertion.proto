@@ -1,0 +1,19 @@
+// Recovered from language-server.exe @ 0x144317195 len=1229
+// Original go pkg: google3/security/context/proto/policy/dataaccessscope_assertion_go_proto
+edition = "2023";
+
+package security.context;
+
+import "google/api/inclusion.proto";
+import "identity/accesscontrol/proto/data_access_scopes.proto";
+
+message DataAccessScopeAssertion {
+  message LegacyAllowMissingVerdictAssertion {
+    repeated string original_requesters = 2;
+    bool loas_and_uptick = 3;
+    bool all_impersonation = 4;
+    bool all_non_oauth = 5;
+  }
+  repeated identity_accesscontrol.DataAccessScope accepted_authorized_scopes = 1;
+  security.context.DataAccessScopeAssertion.LegacyAllowMissingVerdictAssertion legacy_allow_missing_verdict = 2;
+}

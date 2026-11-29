@@ -1,0 +1,19 @@
+// Recovered from language-server.exe @ 0x1442e9965 len=741
+// Original go pkg: google3/third_party/s2a_proto/s2a_context_go_proto
+edition = "2023";
+
+package s2a.proto.v2;
+
+import "third_party/s2a_proto/s2a/proto/v2/common.proto";
+
+message S2AContext {
+  string leaf_cert_spiffe_id = 1;
+  repeated string leaf_cert_uris = 2;
+  repeated string leaf_cert_dnsnames = 3;
+  repeated string peer_certificate_chain_fingerprints = 4;
+  s2a.proto.v2.Identity local_identity = 9;
+  bytes local_leaf_cert_fingerprint = 6;
+  bytes peer_leaf_certificate_der = 7;
+  map<string, string> attributes = 8;
+  reserved 5;
+}

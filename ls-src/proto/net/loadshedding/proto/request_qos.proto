@@ -1,0 +1,18 @@
+// Recovered from language-server.exe @ 0x1442d8d74 len=550
+// Original go pkg: google3/net/loadshedding/proto/request_qos_go_proto
+syntax = "proto2";
+
+package net.loadshedding;
+
+import "logs/proto/logs_annotations/logs_annotations.proto";
+import "net/proto2/proto/descriptor.proto";
+
+message RequestQoS {
+  enum Criticality {
+    CRITICAL_PLUS = 3;
+    CRITICAL = 2;
+    SHEDDABLE_PLUS = 1;
+    SHEDDABLE = 0;
+  }
+  optional net.loadshedding.RequestQoS.Criticality criticality = 1 [default = CRITICAL];
+}

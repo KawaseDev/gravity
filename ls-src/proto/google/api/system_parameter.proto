@@ -1,0 +1,25 @@
+// Recovered from language-server.exe @ 0x1442e1b37 len=647
+// Original go pkg: google3/google/api/service_config_go_proto
+syntax = "proto3";
+
+package google.api;
+
+option go_package = "google.golang.org/genproto/googleapis/api/serviceconfig;serviceconfig";
+
+import "google/api/inclusion.proto";
+import "google/api/policy.proto";
+
+message SystemParameters {
+  repeated google.api.SystemParameterRule rules = 1;
+}
+
+message SystemParameterRule {
+  string selector = 1;
+  repeated google.api.SystemParameter parameters = 2;
+}
+
+message SystemParameter {
+  string name = 1;
+  string http_header = 2;
+  string url_query_parameter = 3;
+}

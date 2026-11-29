@@ -1,0 +1,57 @@
+// Recovered from language-server.exe @ 0x144457dc4 len=8385
+// Original go pkg: google3/privacy/data_governance/attributes/proto/audio_go_proto
+syntax = "proto3";
+
+package privacy.data_governance.attributes;
+
+import "google/api/inclusion.proto";
+import "logs/proto/logs_annotations/logs_annotations.proto";
+import "privacy/data_governance/attributes/proto/classification.proto";
+
+message Audio {
+  message Data {
+    message AudioCategory {
+      message UserAudio {
+        privacy.data_governance.attributes.classification.Category.HasCategory public_audio = 5;
+        privacy.data_governance.attributes.classification.Category.HasCategory private_donated = 6;
+        privacy.data_governance.attributes.classification.Category.HasCategory private_non_donated = 7;
+        reserved 1;
+        reserved 2;
+        reserved 3;
+        reserved 4;
+      }
+      message EnterpriseAudio {
+        privacy.data_governance.attributes.classification.Category.HasCategory donated = 3;
+        privacy.data_governance.attributes.classification.Category.HasCategory non_donated = 4;
+        reserved 1;
+        reserved 2;
+      }
+      message SyntheticAudio {
+        privacy.data_governance.attributes.classification.Category.HasCategory pre_approved = 3;
+        privacy.data_governance.attributes.classification.Category.HasCategory limited_use = 4;
+        reserved 1;
+        reserved 2;
+      }
+      privacy.data_governance.attributes.Audio.Data.AudioCategory.UserAudio user_audio = 1;
+      privacy.data_governance.attributes.Audio.Data.AudioCategory.EnterpriseAudio enterprise_audio = 2;
+      privacy.data_governance.attributes.classification.Category.HasCategory audio_acquired = 5;
+      privacy.data_governance.attributes.classification.Category.HasCategory public_audio = 6;
+      privacy.data_governance.attributes.Audio.Data.AudioCategory.SyntheticAudio synthetic_audio = 4;
+      reserved 3;
+    }
+    privacy.data_governance.attributes.Audio.Data.AudioCategory audio_category = 1;
+    privacy.data_governance.attributes.classification.Category.HasCategory identifies_sensitive_personal_characteristics = 2;
+    privacy.data_governance.attributes.classification.Category.HasCategory is_copy = 3;
+  }
+  message Process {
+    enum ProcessingPurpose {
+      UNKNOWN = 0;
+      SOUND_SEARCH = 1;
+      TEXT_TO_SPEECH = 2;
+      AUTOMATIC_SPEECH_RECOGNITION = 3;
+      VOICE_MATCH_PERSONALIZATION = 4;
+      MULTI_DEVICE_ARBITRATION = 5;
+    }
+    repeated privacy.data_governance.attributes.Audio.Process.ProcessingPurpose processing_purpose = 1;
+  }
+}

@@ -1,0 +1,91 @@
+// Losslessly reconstructed from embedded FileDescriptorProto in Antigravity v2.34.0
+syntax = "editions";
+
+package genai;
+
+message UserTimeout {
+}
+
+message ElicitationPreamble {
+  repeated genai.Content content = 1;
+  agency.CustomExtensions custom_extensions = 100;
+}
+
+message ElicitationChoice {
+  string label = 1;
+  repeated genai.Content display = 2;
+  agency.CustomExtensions custom_extensions = 100;
+}
+
+message ConfirmationRequest {
+  genai.ElicitationChoice positive_choice = 1;
+  genai.ElicitationChoice negative_choice = 2;
+}
+
+message MultipleChoiceRequest {
+  repeated genai.ElicitationChoice choices = 1;
+  bool allow_multiple_selections = 2;
+}
+
+message ConfirmationResponse {
+  bool is_confirmed = 1;
+}
+
+message MultipleChoiceResponse {
+  repeated string selected_choice_labels = 1;
+  genai.ContentList user_input = 2;
+}
+
+message ElicitationQuestion {
+  string question_id = 1;
+  genai.ElicitationPreamble prompt = 2;
+  oneof type {
+    genai.ConfirmationRequest confirmation_request = 3;
+    genai.MultipleChoiceRequest multiple_choice_request = 4;
+  }
+}
+
+message MultiQuestionRequest {
+  repeated genai.ElicitationQuestion questions = 1;
+}
+
+message UserSkipped {
+}
+
+message ElicitationQuestionResponse {
+  string question_id = 1;
+  oneof type {
+    genai.ContentList user_input = 2;
+    genai.ConfirmationResponse confirmation = 3;
+    genai.MultipleChoiceResponse multiple_choice = 4;
+    genai.UserSkipped skipped = 5;
+  }
+}
+
+message MultiQuestionResponse {
+  repeated genai.ElicitationQuestionResponse responses = 1;
+}
+
+message ElicitationCallStep {
+  string elicitation_id = 1;
+  genai.ElicitationPreamble preamble = 2;
+  google.protobuf.Duration timeout_duration = 4;
+  string url = 7;
+  oneof type {
+    genai.ConfirmationRequest confirmation_request = 3;
+    genai.MultipleChoiceRequest multiple_choice_request = 5;
+    genai.MultiQuestionRequest multi_question_request = 6;
+  }
+}
+
+message ElicitationResultStep {
+  string elicitation_id = 1;
+  agency.CustomExtensions custom_extensions = 100;
+  oneof type {
+    genai.ContentList user_input = 2;
+    genai.UserTimeout user_timeout = 3;
+    genai.ConfirmationResponse confirmation = 4;
+    genai.MultipleChoiceResponse multiple_choice = 5;
+    genai.MultiQuestionResponse multi_question = 6;
+  }
+}

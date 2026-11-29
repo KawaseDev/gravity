@@ -1,0 +1,17 @@
+// Recovered from language-server.exe @ 0x1442d05bc len=468
+// Original go pkg: google3/frameworks/client/logging/proto/client_info_go_proto
+edition = "2023";
+
+package frameworks.client.logging.proto;
+
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+message ClientInfo {
+  string application_name = 4;
+  string application_version_name = 5;
+  reserved 1;
+  reserved 2;
+  reserved 3;
+  reserved 6;
+  reserved 7;
+}

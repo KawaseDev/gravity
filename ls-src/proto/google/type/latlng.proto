@@ -1,0 +1,12 @@
+// Recovered from language-server.exe @ 0x1442b3413 len=243
+// Original go pkg: google3/google/type/latlng_go_proto
+syntax = "proto3";
+
+package google.type;
+
+option go_package = "google.golang.org/genproto/googleapis/type/latlng;latlng";
+
+message LatLng {
+  double latitude = 1;
+  double longitude = 2;
+}

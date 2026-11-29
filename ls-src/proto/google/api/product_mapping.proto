@@ -1,0 +1,19 @@
+// Recovered from language-server.exe @ 0x1442cc198 len=427
+// Original go pkg: google3/google/api/product_mapping_go_proto
+syntax = "proto3";
+
+package google.api;
+
+option go_package = "google.golang.org/genproto/googleapis/api/productmapping;productmapping";
+
+import "google/api/inclusion.proto";
+
+message ProductMapping {
+  repeated google.api.ProductMappingRule rules = 1;
+}
+
+message ProductMappingRule {
+  string expression = 1;
+  string product_id = 2;
+  string type = 3;
+}

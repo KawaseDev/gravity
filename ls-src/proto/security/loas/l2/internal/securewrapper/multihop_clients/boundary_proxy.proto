@@ -1,0 +1,16 @@
+// Recovered from language-server.exe @ 0x1442d61b6 len=522
+// Original go pkg: google3/security/loas/l2/internal/securewrapper/multihop_clients/boundary_proxy_annotation_go_proto
+syntax = "proto2";
+
+package boundary_proxy.proto_modifier;
+
+option go_package = "proto_modifier/annotation";
+
+import "net/proto2/proto/descriptor.proto";
+
+message AlterationOptions {
+  optional bool remove_entirely = 1;
+  optional bool sort_census_tag_string = 2;
+  optional string remove_if_regex_not_matched = 3;
+  optional bool strip_all_except_change_id = 4;
+}

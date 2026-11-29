@@ -1,0 +1,140 @@
+// Recovered from language-server.exe @ 0x144419f22 len=6271
+// Original go pkg: google3/learning/genai/api/interactions/proto/environment_go_proto
+edition = "2023";
+
+package genai;
+
+import "google/api/field_behavior.proto";
+import "google/api/inclusion.proto";
+import "google/api/visibility.proto";
+import "google/protobuf/struct.proto";
+import "learning/genai/api/genai_versioning.proto";
+import "learning/genai/api/parsing/genai_json_annotations.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+message EnvironmentConfig {
+  enum BrowserNetworkMode {
+    BROWSER_NETWORK_MODE_UNSPECIFIED = 0;
+    BROWSER_NETWORK_MODE_INHERIT = 1;
+    BROWSER_NETWORK_MODE_DISABLED = 2;
+  }
+  enum NetworkMode {
+    NETWORK_MODE_UNSPECIFIED = 0;
+    DISABLED = 1;
+  }
+  enum EnvironmentMode {
+    ENVIRONMENT_MODE_UNSPECIFIED = 0;
+    ON_DEMAND = 1;
+    ALWAYS_ON = 2;
+    SELF_HOSTED = 3;
+  }
+  message Source {
+    enum Type {
+      TYPE_UNSPECIFIED = 0;
+      GCS = 2;
+      INLINE = 3;
+      REPOSITORY = 4;
+      SKILL_REGISTRY = 5;
+      reserved 1;
+      reserved 6;
+      reserved "GOOGLE3";
+    }
+    genai.EnvironmentConfig.Source.Type type = 1;
+    string source = 2;
+    string target = 3;
+    string content = 4;
+    string encoding = 5;
+  }
+  message EgressRule {
+    string domain = 1;
+    map<string, string> transform = 2;
+    string credential = 3;
+    genai.EnvironmentConfig.NetworkMode mode = 4;
+  }
+  message EnvVar {
+    string value = 1;
+    string credential = 2;
+  }
+  message BrowserNetworkConfig {
+    repeated genai.EnvironmentConfig.EgressRule allowlist = 1;
+  }
+  message EnvironmentNetworkEgressAllowlist {
+    repeated genai.EnvironmentConfig.EgressRule allowlist = 1;
+    oneof browser {
+      genai.EnvironmentConfig.BrowserNetworkConfig browser_allowlist = 2;
+      genai.EnvironmentConfig.BrowserNetworkMode browser_mode = 3;
+    }
+  }
+  message MemoryMount {
+    enum Mode {
+      MODE_UNSPECIFIED = 0;
+      READ_ONLY = 1;
+      READ_WRITE = 2;
+    }
+    string memory_store = 1;
+    genai.EnvironmentConfig.MemoryMount.Mode mode = 2;
+    string description = 3;
+    string dir_name = 4;
+  }
+  message CapsuleConfig {
+    string identity = 1;
+  }
+  repeated genai.EnvironmentConfig.Source sources = 1;
+  string environment_id = 4;
+  map<string, genai.EnvironmentConfig.EnvVar> env = 5;
+  genai.EnvironmentConfig.EnvironmentMode mode = 6;
+  google.protobuf.Struct custom_config = 9;
+  repeated genai.EnvironmentConfig.MemoryMount memory_mounts = 7;
+  genai.EnvironmentConfig.CapsuleConfig capsule_config = 8;
+  oneof network {
+    genai.EnvironmentConfig.EnvironmentNetworkEgressAllowlist network_allowlist = 2;
+    genai.EnvironmentConfig.NetworkMode network_mode = 3;
+  }
+  reserved "type";
+}
+
+message Environment {
+  enum Status {
+    STATUS_UNSPECIFIED = 0;
+    ACTIVE = 1;
+    EXPIRED = 2;
+  }
+  message StorageQuota {
+    enum Tier {
+      TIER_UNSPECIFIED = 0;
+      FREE = 1;
+      PAID = 2;
+    }
+    genai.Environment.StorageQuota.Tier tier = 1;
+    int64 project_used_bytes = 2;
+    int64 project_limit_bytes = 3;
+  }
+  string id = 1;
+  repeated genai.EnvironmentConfig.Source sources = 2;
+  string created = 3;
+  string updated = 4;
+  string last_accessed = 5;
+  genai.Environment.Status status = 6;
+  int64 file_count = 9;
+  int64 size_bytes = 10;
+  genai.EnvironmentConfig.EnvironmentMode mode = 11;
+  google.protobuf.Struct custom_config = 15;
+  genai.Environment.StorageQuota storage = 12;
+  string environment_key = 13;
+  repeated genai.EnvironmentConfig.MemoryMount memory_mounts = 14;
+  oneof network {
+    genai.EnvironmentConfig.EnvironmentNetworkEgressAllowlist network_allowlist = 7;
+    genai.EnvironmentConfig.NetworkMode network_mode = 8;
+  }
+}
+
+message LocalEnvironmentConfig {
+  string workspace_directory = 1;
+  repeated string skill_dirs = 2;
+  reserved "type";
+}
+
+message SelfHostedEnvironmentConfig {
+  google.protobuf.Struct custom_config = 1;
+  reserved "type";
+}

@@ -1,0 +1,17 @@
+// Recovered from language-server.exe @ 0x14432b66a len=1502
+// Original go pkg: google3/privacy/data_governance/attributes/proto/targeted_policy_sampling_go_proto
+syntax = "proto2";
+
+package privacy.data_governance.attributes;
+
+import "google/api/inclusion.proto";
+import "net/proto2/bridge/proto/message_set.proto";
+import "privacy/data_governance/attributes/proto/classification.proto";
+
+message TargetedPolicySamplingCriteria {
+  optional int32 sampling_denominator = 1 [deprecated = true];
+  optional int32 policy = 2;
+  optional int32 verdict_reason_id = 3;
+  optional string target_end_date = 4;
+  optional bool allow_sampling_object_level_necessary = 5 [default = false];
+}

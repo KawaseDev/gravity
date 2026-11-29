@@ -1,0 +1,52 @@
+// Recovered from language-server.exe @ 0x14438e003 len=3121
+// Original go pkg: google3/privacy/data_governance/attributes/proto/product_association_go_proto
+syntax = "proto3";
+
+package privacy.data_governance.attributes;
+
+import "google/api/inclusion.proto";
+import "moma/teams/graph/external/proto/node_type.proto";
+import "privacy/data_governance/attributes/proto/classification.proto";
+
+message DataProductAssociation {
+  message ProductComputationParams {
+    repeated int32 baseline_products = 1;
+    string ignore_observations_before = 2;
+  }
+  message Products {
+    repeated int32 product_id = 1;
+  }
+  message AnyProduct {
+    bool dummy_field_do_not_use = 20 [deprecated = true];
+  }
+  oneof product_association {
+    privacy.data_governance.attributes.DataProductAssociation.ProductComputationParams computation_params = 3;
+    privacy.data_governance.attributes.DataProductAssociation.AnyProduct any_product = 2;
+    privacy.data_governance.attributes.DataProductAssociation.Products products = 1;
+  }
+}
+
+message DataProductAssociationRestriction {
+  enum InfraProductIdBehavior {
+    UNSPECIFIED = 0;
+    ALLOW_ALL_INFRA_PRODUCT_IDS = 1;
+  }
+  repeated int32 product_id = 1;
+  privacy.data_governance.attributes.DataProductAssociationRestriction.InfraProductIdBehavior infra_product_id_behavior = 2;
+}
+
+message ProcessProductAssociation {
+  int32 default_product_id = 1;
+}
+
+message StorageProductAssociation {
+  int32 default_product_id = 1;
+}
+
+message FineGrainedProductAssociation {
+  repeated int32 product_id = 1;
+}
+
+message DualObservationProductAssociation {
+  repeated int32 product_id = 1;
+}

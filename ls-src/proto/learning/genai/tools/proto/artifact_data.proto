@@ -1,0 +1,9 @@
+// Recovered from language-server.exe @ 0x1442829be len=101
+// Original go pkg: google3/learning/genai/tools/proto/artifact_data_go_proto
+edition = "2023";
+
+package genai.tools;
+
+message ArtifactData {
+  extensions 999 to max;
+}

@@ -1,0 +1,26 @@
+// Recovered from language-server.exe @ 0x1442ee6b3 len=782
+// Original go pkg: google3/google/api/service_config_go_proto
+syntax = "proto3";
+
+package google.api;
+
+option go_package = "google.golang.org/genproto/googleapis/api/serviceconfig;serviceconfig";
+
+import "google/api/inclusion.proto";
+
+message ProjectProperties {
+  repeated google.api.Property properties = 1;
+}
+
+message Property {
+  enum PropertyType {
+    UNSPECIFIED = 0;
+    INT64 = 1;
+    BOOL = 2;
+    STRING = 3;
+    DOUBLE = 4;
+  }
+  string name = 1;
+  google.api.Property.PropertyType type = 2;
+  string description = 3;
+}

@@ -1,0 +1,39 @@
+# Dependencies
+node_modules/
+
+# Build outputs (rebuilt from source via npm run build / build_all.ps1 / launch_electron.ps1)
+/app/dist/
+/electron/dist/
+/ls-src/bin/
+/dist-release/
+
+# Runtime, Electron staging, user data, and generated TLS overlay
+/ls-src/_work/
+
+# Binaries & test artifacts
+*.exe
+*.exe~
+*.test
+*.out
+coverage.*
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Local environment / secrets
+.env
+.env.local
+.env.*.local
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
+*~

@@ -1,0 +1,9 @@
+// Recovered from language-server.exe @ 0x1442b9361 len=276
+// Original go pkg: google3/java/com/google/apps/jspb/jspb_disable_randomization_go_proto
+syntax = "proto2";
+
+package jspb;
+
+option go_package = "google.golang.org/apps/jspb";
+
+import "net/proto2/proto/descriptor.proto";

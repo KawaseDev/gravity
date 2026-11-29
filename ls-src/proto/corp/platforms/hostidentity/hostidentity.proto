@@ -1,0 +1,9 @@
+// Recovered from language-server.exe @ 0x1442ad793 len=216
+// Original go pkg: google3/corp/platforms/hostidentity/hostidentity_go_proto
+edition = "2023";
+
+package corp.platforms.hostidentity;
+
+message HostIdentity {
+  string arr_id = 1;
+}

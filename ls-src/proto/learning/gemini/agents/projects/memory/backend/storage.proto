@@ -1,0 +1,33 @@
+// Recovered from language-server.exe @ 0x1442f65aa len=893
+// Original go pkg: google3/learning/gemini/agents/projects/memory/backend/storage_go_proto
+edition = "2023";
+
+package learning.gemini.memory;
+
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+enum StorageBackendType {
+  STORAGE_BACKEND_TYPE_UNSPECIFIED = 0;
+  STORAGE_BACKEND_TYPE_INLINE_SPANNER = 1;
+  STORAGE_BACKEND_TYPE_MEMORY_SERVICE = 2;
+}
+
+message GroupBackendConfig {
+  message MemoryServiceConfig {
+    string application_id = 1;
+  }
+  oneof config {
+    learning.gemini.memory.GroupBackendConfig.MemoryServiceConfig memory_service = 1;
+  }
+}
+
+message StorageRef {
+  message MemoryServiceRef {
+    string application_id = 2;
+    int64 fact_version = 3;
+  }
+  learning.gemini.memory.StorageBackendType backend_type = 1;
+  oneof backend_metadata {
+    learning.gemini.memory.StorageRef.MemoryServiceRef memory_service = 3;
+  }
+}

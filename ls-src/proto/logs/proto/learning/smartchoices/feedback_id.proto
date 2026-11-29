@@ -1,0 +1,12 @@
+// Recovered from language-server.exe @ 0x1442b7bff len=268
+// Original go pkg: google3/logs/proto/learning/smartchoices/feedback_id_go_proto
+syntax = "proto2";
+
+package smartchoices;
+
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+message FeedbackId {
+  optional uint64 id_low_bits = 1;
+  optional uint64 id_high_bits = 2;
+}

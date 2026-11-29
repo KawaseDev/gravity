@@ -1,0 +1,10 @@
+// Recovered from language-server.exe @ 0x1442c0762 len=324
+// Original go pkg: google3/google/rpc/error_extension_go_proto
+syntax = "proto2";
+
+package google.rpc;
+
+option go_package = "google.golang.org/genproto/googleapis/rpc/errextension;errextension";
+
+import "google/rpc/status.proto";
+import "net/proto2/bridge/proto/message_set.proto";

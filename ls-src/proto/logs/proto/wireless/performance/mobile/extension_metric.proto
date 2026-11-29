@@ -1,0 +1,65 @@
+// Recovered from language-server.exe @ 0x1443eb30e len=5039
+// Original go pkg: google3/logs/proto/wireless/performance/mobile/extension_metric_go_proto
+syntax = "proto2";
+
+package logs.proto.wireless.performance.mobile;
+
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+message MetricExtension {
+  extensions 1 to 1;
+  extensions 2 to 2;
+  extensions 3 to 3;
+  extensions 4 to 4;
+  extensions 5 to 5;
+  extensions 6 to 6;
+  extensions 7 to 7;
+  extensions 8 to 8;
+  extensions 9 to 9;
+  extensions 10 to 10;
+  extensions 11 to 11;
+  extensions 12 to 12;
+  extensions 13 to 13;
+  extensions 14 to 14;
+  extensions 15 to 15;
+  extensions 16 to 16;
+  extensions 17 to 17;
+  extensions 18 to 18;
+  extensions 19 to 19;
+  extensions 20 to 20;
+  extensions 21 to 21;
+  extensions 22 to 22;
+  extensions 23 to 23;
+  extensions 24 to 24;
+  extensions 440991245 to 440991245;
+  extensions 455160663 to 455160663;
+  extensions 484141439 to 484141439;
+  extensions 486185550 to 486185550;
+  extensions 483048578 to 483048578;
+  extensions 490491270 to 490491270;
+  extensions 508713347 to 508713347;
+  extensions 508674538 to 508674538;
+  extensions 516454629 to 516454629;
+  extensions 25 to 25;
+  extensions 26 to 26;
+  extensions 27 to 27;
+  extensions 28 to 28;
+  extensions 29 to 29;
+  extensions 30 to 30;
+  extensions 31 to 31;
+  extensions 32 to 32;
+  extensions 33 to 33;
+  extensions 34 to 34;
+  extensions 35 to 35;
+  extensions 36 to 36;
+  extensions 37 to 37;
+  extensions 571321 to 571321;
+  extensions 38 to 38;
+  extensions 39 to 39;
+  extensions 40 to 40;
+  extensions 41 to 41;
+  extensions 42 to 42;
+  extensions 43 to 43;
+  extensions 44 to 44;
+  extensions 45 to 45;
+}

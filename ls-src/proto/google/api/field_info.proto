@@ -1,0 +1,28 @@
+// Recovered from language-server.exe @ 0x1442e3f0b len=669
+// Original go pkg: google3/google/api/field_info_go_proto
+syntax = "proto3";
+
+package google.api;
+
+option go_package = "google.golang.org/genproto/googleapis/api/annotations;annotations";
+
+import "google/api/inclusion.proto";
+import "google/api/visibility.proto";
+import "net/proto2/proto/descriptor.proto";
+
+message FieldInfo {
+  enum Format {
+    FORMAT_UNSPECIFIED = 0;
+    UUID4 = 1;
+    IPV4 = 2;
+    IPV6 = 3;
+    IPV4_OR_IPV6 = 4;
+  }
+  google.api.FieldInfo.Format format = 1;
+  repeated google.api.TypeReference referenced_types = 2;
+}
+
+message TypeReference {
+  string type_name = 1;
+  string api_versions = 2;
+}

@@ -1,0 +1,13 @@
+// Recovered from language-server.exe @ 0x1442b231e len=238
+// Original go pkg: google3/google/type/date_go_proto
+syntax = "proto3";
+
+package google.type;
+
+option go_package = "google.golang.org/genproto/googleapis/type/date;date";
+
+message Date {
+  int32 year = 1;
+  int32 month = 2;
+  int32 day = 3;
+}

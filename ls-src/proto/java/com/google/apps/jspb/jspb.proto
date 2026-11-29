@@ -1,0 +1,17 @@
+// Recovered from language-server.exe @ 0x1443138c5 len=1192
+// Original go pkg: google3/java/com/google/apps/jspb/jspb_go_proto
+syntax = "proto2";
+
+package jspb;
+
+option go_package = "google.golang.org/apps/jspb";
+
+import "net/proto2/proto/descriptor.proto";
+
+enum JsType {
+  INT52 = 0;
+  NUMBER = 1;
+  STRING = 2;
+  GBIGINT = 3;
+  reserved 100;
+}

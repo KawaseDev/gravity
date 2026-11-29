@@ -1,0 +1,26 @@
+// Recovered from language-server.exe @ 0x14430ae60 len=1096
+// Original go pkg: google3/privacy/rollouts/proto/request_context_enforceable_mode_config_go_proto
+syntax = "proto2";
+
+package ptoken.policy_rollouts;
+
+import "google/api/inclusion.proto";
+import "privacy/ptoken/public/proto/policies/policy_id.proto";
+
+message RequestContextEnforceableModeConfig {
+  enum RequestContextEnforceableMode {
+    UNSPECIFIED = 0;
+    NOT_ENFORCEABLE = 1;
+    EARLY_ENFORCEABLE = 2 [deprecated = true];
+    ENFORCEABLE = 3;
+    DISCOVERY_ENFORCEABLE = 4;
+    LAUNCHED = 5;
+  }
+  optional ptoken.PolicyId policy_id = 1;
+  optional ptoken.policy_rollouts.RequestContextEnforceableModeConfig.RequestContextEnforceableMode request_context_enforceable_mode = 2;
+  optional ptoken.policy_rollouts.RequestContextEnforceableModeConfig.RequestContextEnforceableMode request_context_enforceable_mode_without_consents = 3;
+}
+
+message RequestContextEnforceableModeConfigs {
+  repeated ptoken.policy_rollouts.RequestContextEnforceableModeConfig request_context_enforceable_mode_configs = 1;
+}

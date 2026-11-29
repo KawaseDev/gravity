@@ -1,0 +1,19 @@
+// Recovered from language-server.exe @ 0x1442e3c70 len=667
+// Original go pkg: google3/google/ai/generativelanguage/v1main_input_intent_metadata_go_proto
+syntax = "proto3";
+
+package google.ai.generativelanguage.v1main;
+
+import "google/api/field_behavior.proto";
+import "google/api/inclusion.proto";
+import "google/api/visibility.proto";
+
+message HotwordDetectionMetadata {
+  bool server_asr_hotword_detected = 1;
+}
+
+message InputIntentMetadata {
+  oneof metadata {
+    google.ai.generativelanguage.v1main.HotwordDetectionMetadata hotword_detection_metadata = 1;
+  }
+}

@@ -1,0 +1,15 @@
+// Recovered from language-server.exe @ 0x1442d2cbf len=485
+// Original go pkg: google3/experiments/framework/extensions/heterodyne/proto/experiment_ids_go_proto
+syntax = "proto2";
+
+package experiments.heterodyne;
+
+import "logs/proto/logs_annotations/logs_annotations.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+message ExperimentIds {
+  optional bytes clear_blob = 1;
+  optional string clear_blob_js = 4;
+  repeated bytes encrypted_blob = 2;
+  optional bool users_match = 3;
+}

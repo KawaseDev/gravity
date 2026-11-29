@@ -1,0 +1,43 @@
+// Recovered from language-server.exe @ 0x14434bae2 len=2055
+// Original go pkg: google3/google/ai/generativelanguage/v1main_caching_config_go_proto
+syntax = "proto3";
+
+package google.ai.generativelanguage.v1main;
+
+import "google/api/field_behavior.proto";
+import "google/api/inclusion.proto";
+import "google/api/visibility.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+message CachingConfig {
+  message Blobstore {
+    string root_directory = 1;
+  }
+  message Config {
+    oneof caching {
+      google.ai.generativelanguage.v1main.CachingConfig.Blobstore blobstore = 1;
+    }
+  }
+  google.ai.generativelanguage.v1main.CachingConfig.Config processing_config = 1;
+}
+
+message ContextCacheConfig {
+  message EphemeralRetention {
+  }
+  message DurableRetention {
+  }
+  message PriorContext {
+    enum Action {
+      PRIOR_CONTEXT_ACTION_UNSPECIFIED = 0;
+      PRIOR_CONTEXT_ACTION_SUPERSEDES = 1;
+    }
+    google.ai.generativelanguage.v1main.ContextCacheConfig.PriorContext.Action action = 1;
+  }
+  optional bool enable_read = 3;
+  optional bool enable_write = 4;
+  google.ai.generativelanguage.v1main.ContextCacheConfig.PriorContext prior_context = 5;
+  oneof retention_config {
+    google.ai.generativelanguage.v1main.ContextCacheConfig.EphemeralRetention ephemeral_retention = 1;
+    google.ai.generativelanguage.v1main.ContextCacheConfig.DurableRetention durable_retention = 2;
+  }
+}

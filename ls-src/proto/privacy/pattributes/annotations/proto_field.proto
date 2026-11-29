@@ -1,0 +1,8 @@
+// Recovered from language-server.exe @ 0x1442d7c8d len=536
+// Original go pkg: google3/privacy/pattributes/annotations/proto_field_go_proto
+syntax = "proto2";
+
+package pattributes;
+
+import "net/proto2/proto/descriptor.proto";
+import "privacy/pattributes/containers/proto_field/proto_field_attributes.proto";

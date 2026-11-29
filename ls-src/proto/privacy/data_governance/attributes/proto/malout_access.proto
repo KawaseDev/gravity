@@ -1,0 +1,22 @@
+// Recovered from language-server.exe @ 0x144324f4b len=1417
+// Original go pkg: google3/privacy/data_governance/attributes/proto/malout_access_go_proto
+syntax = "proto3";
+
+package privacy.data_governance.attributes;
+
+import "google/api/inclusion.proto";
+import "privacy/data_governance/attributes/proto/classification.proto";
+
+message MalOutAccess {
+  message Rpc {
+    enum MalOutStatus {
+      MALOUT_STATUS_UNDEFINED = 0;
+      NOT_ANNOTATION_COMPATIBLE = 1;
+      NO_ACCESS_IN_SCOPE = 2;
+      PRIVILEGED_ACCESS_IN_SCOPE = 3;
+      ALTERNATE_AUDITING_OR_COMPLIANCE_ESTABLISHED = 4;
+    }
+    optional privacy.data_governance.attributes.MalOutAccess.Rpc.MalOutStatus malout_status = 1;
+  }
+  optional privacy.data_governance.attributes.MalOutAccess.Rpc rpc = 1;
+}

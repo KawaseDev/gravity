@@ -1,0 +1,18 @@
+// Recovered from language-server.exe @ 0x14430b2a8 len=1101
+// Original go pkg: google3/google/ai/generativelanguage/v1main_service_tier_go_proto
+syntax = "proto3";
+
+package google.ai.generativelanguage.v1main;
+
+import "google/api/inclusion.proto";
+import "google/api/migration.proto";
+import "google/api/visibility.proto";
+
+enum ServiceTier {
+  SERVICE_TIER_UNSPECIFIED = 0;
+  SERVICE_TIER_STANDARD = 1;
+  SERVICE_TIER_FLEX = 2;
+  SERVICE_TIER_PRIORITY = 3;
+  SERVICE_TIER_DEFERRED = 4;
+  SERVICE_TIER_CONTRIBUTOR = 5;
+}

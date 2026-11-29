@@ -1,0 +1,14 @@
+// Recovered from language-server.exe @ 0x1442cde91 len=443
+// Original go pkg: google3/google/cloud/aiplatform/v1beta1/service_tier_go_proto
+syntax = "proto3";
+
+package google.cloud.aiplatform.v1beta1;
+
+import "google/api/inclusion.proto";
+
+enum ServiceTier {
+  SERVICE_TIER_UNSPECIFIED = 0;
+  SERVICE_TIER_STANDARD = 1;
+  SERVICE_TIER_FLEX = 2;
+  SERVICE_TIER_PRIORITY = 3;
+}

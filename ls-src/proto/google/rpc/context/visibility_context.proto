@@ -1,0 +1,13 @@
+// Recovered from language-server.exe @ 0x1442bfd53 len=320
+// Original go pkg: google3/google/rpc/context/context_go_proto
+syntax = "proto3";
+
+package google.rpc.context;
+
+import "google/api/visibility.proto";
+import "google/protobuf/timestamp.proto";
+
+message VisibilityContext {
+  repeated string labels = 1;
+  google.protobuf.Timestamp read_time = 2;
+}

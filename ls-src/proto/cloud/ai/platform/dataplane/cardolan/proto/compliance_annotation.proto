@@ -1,0 +1,13 @@
+// Recovered from language-server.exe @ 0x1442d7220 len=531
+// Original go pkg: google3/cloud/ai/platform/dataplane/cardolan/proto/compliance_annotation_go_proto
+edition = "2023";
+
+package cloud_aiplatform.dataplane.cardolan;
+
+import "net/proto2/proto/descriptor.proto";
+
+enum ComplianceCheckType {
+  COMPLIANCE_CHECK_UNSPECIFIED = 0;
+  COMPLIANCE_CHECK_BLOCK_ITAR_PROJECT = 1;
+  COMPLIANCE_CHECK_BLOCK_IL5_PROJECT = 2;
+}

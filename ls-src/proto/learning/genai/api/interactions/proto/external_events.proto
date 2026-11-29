@@ -1,0 +1,88 @@
+// Recovered from language-server.exe @ 0x144420208 len=6417
+// Original go pkg: google3/learning/genai/api/interactions/proto/external_events_go_proto
+edition = "2023";
+
+package genai;
+
+import "google/api/inclusion.proto";
+import "google/api/visibility.proto";
+import "learning/genai/api/genai_versioning.proto";
+import "learning/genai/api/interactions/proto/events.proto";
+import "learning/genai/api/interactions/proto/hooks.proto";
+import "learning/genai/api/interactions/proto/interaction.proto";
+import "learning/genai/api/interactions/proto/interaction_config_update.proto";
+import "learning/genai/api/interactions/proto/media_stream_steps.proto";
+import "learning/genai/api/interactions/proto/sse_events.proto";
+import "learning/genai/api/interactions/proto/state_update.proto";
+import "learning/genai/api/interactions/proto/user_action_input.proto";
+import "learning/genai/api/parsing/genai_json_annotations.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+message ExternalClientEvent {
+  oneof event_type {
+    genai.CreateInteractionEvent create_interaction = 1;
+    genai.ReconnectInteractionEvent reconnect_interaction = 2;
+    genai.CompleteInteractionEvent complete_interaction = 4;
+    genai.CancelInteractionEvent cancel_interaction = 5;
+    genai.DisconnectEvent disconnect = 9;
+    genai.InputEvent input = 11;
+    genai.MediaStreamStart media_stream_start = 18;
+    genai.MediaStreamAppend media_stream_append = 12;
+    genai.MediaStreamEnd media_stream_end = 19;
+    genai.InputCommitEvent input_commit = 13;
+    genai.CallHookResponse call_hook_response = 14;
+    genai.UserActionInput user_action = 28;
+    genai.WorldSetupEvent world_setup = 29;
+    genai.FunctionResultEvent function_result = 15;
+    genai.ElicitationResultEvent elicitation_result = 16;
+    genai.InteractionConfigUpdate interaction_config_update = 17;
+  }
+  reserved 3;
+  reserved 6;
+  reserved 7;
+  reserved 8;
+  reserved "event", "step";
+}
+
+message ExternalClientEventList {
+  repeated genai.ExternalClientEvent events = 1;
+}
+
+message ExternalClientEventBatch {
+  oneof event_type {
+    genai.ExternalClientEvent event = 1;
+    genai.ExternalClientEventList event_list = 2;
+  }
+}
+
+message ExternalServerEvent {
+  genai.Interaction.Usage usage = 50;
+  string sub_interaction_id = 51;
+  oneof event_type {
+    genai.InteractionCreatedEvent interaction_created = 1;
+    genai.InteractionReconnectedEvent interaction_reconnected = 2;
+    genai.InteractionCompletedEvent interaction_completed = 4;
+    genai.StepStart step_start = 5;
+    genai.StepDelta step_delta = 6;
+    genai.StepStop step_stop = 7;
+    genai.ErrorEvent error = 8;
+    genai.StateUpdate state_update = 9;
+    genai.Interaction.Usage usage_update = 10;
+    genai.FunctionInvocation function_invocation = 11;
+    genai.CallHookRequest call_hook_request = 12;
+    genai.InteractionCancelledEvent interaction_cancelled = 13;
+    genai.OutputMediaStreamStart output_media_stream_start = 14;
+    genai.OutputMediaStreamAppend output_media_stream_append = 15;
+    genai.OutputMediaStreamEnd output_media_stream_end = 16;
+    genai.TranscriptEventStart transcript_start = 17;
+    genai.TranscriptEventDelta transcript_delta = 18;
+    genai.TranscriptEventStop transcript_stop = 19;
+  }
+  reserved 3;
+  reserved "event";
+}
+
+message InteractionCancelledEvent {
+  genai.Interaction.Usage usage = 1;
+  reserved "event_type";
+}

@@ -1,0 +1,7 @@
+// Recovered from language-server.exe @ 0x1442a9daf len=201
+// Original go pkg: google3/third_party/jetski/cortex_pb/options_go_proto
+syntax = "proto3";
+
+package exa.cortex_pb;
+
+import "net/proto2/proto/descriptor.proto";

@@ -1,0 +1,32 @@
+// Recovered from language-server.exe @ 0x1443880dd len=2966
+// Original go pkg: google3/security/context/proto/policy/application_permission_policy_go_proto
+syntax = "proto2";
+
+package security.context;
+
+import "google/api/inclusion.proto";
+import "privacy/data_governance/attributes/proto/annotations.proto";
+import "security/context/proto/policy/endpoint_policy.proto";
+import "security/context/proto/policy/policy_processing.proto";
+import "security/context/proto/policy/usage_restriction.proto";
+
+message ApplicationPermissionPolicy {
+  repeated rpcsp.PolicyRewriteName enable_rewrites = 1 [packed = true];
+  repeated rpcsp.PolicyRewriteName disable_rewrites = 2 [packed = true];
+  repeated rpcsp.PolicyCheckName enable_checks = 3 [packed = true];
+  repeated rpcsp.PolicyCheckName disable_checks = 4 [packed = true];
+  repeated string permissions = 5;
+  repeated security.context.RoleBinding bindings = 6;
+  repeated security.context.ApplicationPermissionPolicyCondition conditions = 7;
+  oneof data_governance_annotations_oneof {
+    privacy.data_governance.attributes.Annotations data_governance_annotations = 8;
+    string includes_data_governance_annotations = 9;
+  }
+}
+
+message ApplicationPermissionPolicyCondition {
+  optional string description = 1;
+  oneof condition_definition {
+    security.context.SecurityRealmCondition security_realm = 6;
+  }
+}

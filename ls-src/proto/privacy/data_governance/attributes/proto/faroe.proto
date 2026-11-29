@@ -1,0 +1,14 @@
+// Recovered from language-server.exe @ 0x1442dbde8 len=584
+// Original go pkg: google3/privacy/data_governance/attributes/proto/faroe_go_proto
+syntax = "proto3";
+
+package privacy.data_governance.attributes;
+
+import "google/api/inclusion.proto";
+import "privacy/data_governance/attributes/proto/classification.proto";
+
+message Faroe {
+  message Data {
+    privacy.data_governance.attributes.classification.Category.HasCategory has_mbd_or_hfald = 1;
+  }
+}

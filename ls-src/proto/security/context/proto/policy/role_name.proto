@@ -1,0 +1,34 @@
+// Recovered from language-server.exe @ 0x1443287d8 len=1480
+// Original go pkg: google3/security/context/proto/policy/role_name_go_proto
+syntax = "proto2";
+
+package security.context;
+
+import "google/api/inclusion.proto";
+import "security/context/proto/policy/usage_restriction.proto";
+
+enum RoleName {
+  UNSPECIFIED_ROLE_NAME = 0;
+  ADMIN = 2;
+  IMPERSONATOR_ADMIN = 11;
+  EUC_PRESENTER_ADMIN = 12;
+  SYSTEM = 13;
+  IMPERSONATOR_SYSTEM = 14;
+  EUC_PRESENTER_SYSTEM = 15;
+  MPA_REVIEWER_ADMIN = 18;
+  UNPRIVILEGED_USER = 10;
+  CLOUD_IAM_USER = 16;
+  CPE_USER = 17;
+  THINMINT_PRESENTER_ADMIN = 19;
+  THINMINT_PRESENTER_SYSTEM = 20;
+  GRPC_PEER_DELEGATE_SYSTEM = 21;
+  ADMIN_METADATA_READER_SYSTEM = 22;
+  reserved 1;
+  reserved 3;
+  reserved 4;
+  reserved 5;
+  reserved 6;
+  reserved 7;
+  reserved 8;
+  reserved 9;
+}

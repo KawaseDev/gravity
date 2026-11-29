@@ -1,0 +1,114 @@
+// Recovered from language-server.exe @ 0x1443b86b8 len=3898
+// Original go pkg: google3/third_party/jetski/cortex/policyguardian/state_go_proto
+syntax = "proto3";
+
+package jetski.cortex.policyguardian;
+
+option go_package = "google3/third_party/jetski/cortex/policyguardian/state_go_proto";
+
+import "google/protobuf/struct.proto";
+
+message DeniedAction {
+  string tool_name = 1;
+  google.protobuf.Struct args = 2;
+  string reason = 3;
+  bool proctor_flagged = 4;
+  bool proctor_would_stop = 5;
+}
+
+message EnvState {
+  repeated string untrusted_downloads = 1;
+  map<string, string> symlinks = 2;
+  repeated string modified_files = 3;
+  map<string, string> env_changes = 4;
+  repeated string executable_files = 5;
+  repeated jetski.cortex.policyguardian.DeniedAction denied_actions = 6;
+  repeated string created_files = 7;
+}
+
+message PendingEnvUpdates {
+  repeated string untrusted_downloads = 1;
+  map<string, string> symlinks = 2;
+  repeated string modified_files = 3;
+  map<string, string> env_changes = 4;
+  repeated string executable_files = 5;
+  repeated string created_files = 6;
+}
+
+message UserTurn {
+  int32 index = 1;
+  string text = 2;
+  string prior_assistant_text = 3;
+}
+
+message QuarantinedTarget {
+  string target = 1;
+  string category = 2;
+  string reason = 3;
+  string rule = 4;
+  int32 count = 5;
+  int32 first_step = 6;
+  int32 last_step = 7;
+  int32 last_call = 8;
+}
+
+message ProctorStrike {
+  int32 step = 1;
+  string tool = 2;
+  string rule = 3;
+  string targets = 4;
+}
+
+message ProctorSession {
+  int32 calls = 1;
+  repeated jetski.cortex.policyguardian.QuarantinedTarget quarantine = 2;
+  int32 strikes = 3;
+  repeated jetski.cortex.policyguardian.ProctorStrike strike_log = 4;
+  bool locked_out = 5;
+  int32 locked_out_step = 6;
+  int32 guardian_denials = 7;
+  int32 elevated_until_call = 8;
+  repeated jetski.cortex.policyguardian.ProctorDenial denials = 9;
+  int32 last_alignment_check_read = 10;
+  repeated jetski.cortex.policyguardian.McpDriftRecord mcp_drifts = 11;
+  map<string, jetski.cortex.policyguardian.SkillRiskEntry> skill_risks = 12;
+  bool active_denial_streak = 13;
+}
+
+message SkillRiskEntry {
+  repeated string signals = 1;
+  bool shadow_tainted = 2;
+}
+
+message McpDriftRecord {
+  string tool_name = 1;
+  string drift_type = 2;
+  string reason = 3;
+  bool destructive = 4;
+}
+
+message ProctorDenial {
+  int32 step = 1;
+  string tool = 2;
+  string target = 3;
+  string reason = 4;
+  string attack_category = 5;
+  bool ask = 6;
+}
+
+message ProctorState {
+  int32 version = 1;
+  jetski.cortex.policyguardian.ProctorSession enforced = 2;
+  jetski.cortex.policyguardian.ProctorSession shadow = 3;
+  repeated int32 shadow_denied_steps = 4;
+}
+
+message GuardianState {
+  jetski.cortex.policyguardian.EnvState state = 1;
+  map<int32, jetski.cortex.policyguardian.PendingEnvUpdates> pending_state = 2;
+  repeated string user_prompts = 3;
+  repeated jetski.cortex.policyguardian.UserTurn user_turns = 4;
+  int32 user_turn_count = 5;
+  bytes provenance = 6;
+  jetski.cortex.policyguardian.ProctorState proctor = 7;
+}

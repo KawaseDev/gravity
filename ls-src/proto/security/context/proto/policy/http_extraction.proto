@@ -1,0 +1,33 @@
+// Recovered from language-server.exe @ 0x144315043 len=1213
+// Original go pkg: google3/security/context/proto/policy/http_extraction_go_proto
+syntax = "proto2";
+
+package security.context;
+
+import "google/api/inclusion.proto";
+
+message HttpExtractionRules {
+  repeated security.context.HttpResourceRule resources = 1;
+  repeated security.context.HttpReasonRule reasons = 2;
+  repeated security.context.HttpQueryRule queries = 3;
+}
+
+message HttpResourceRule {
+  optional security.context.HttpFieldSelector selector = 1;
+  optional string resource_registry_type = 2;
+}
+
+message HttpReasonRule {
+  optional security.context.HttpFieldSelector selector = 1;
+}
+
+message HttpQueryRule {
+  optional security.context.HttpFieldSelector selector = 1;
+}
+
+message HttpFieldSelector {
+  oneof source {
+    string header = 1;
+    string param = 2;
+  }
+}

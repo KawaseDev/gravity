@@ -1,0 +1,15 @@
+// Recovered from language-server.exe @ 0x1442c8fba len=399
+// Original go pkg: google3/frameworks/debug/sherlog/proto/annotations_go_proto
+syntax = "proto2";
+
+package sherlog;
+
+import "net/proto2/proto/descriptor.proto";
+
+message SanitizationOptions {
+  enum Action {
+    UNSPECIFIED_ACTION = 0;
+    FORCE_REMOVE = 1;
+    reserved 2;
+  }
+}

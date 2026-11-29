@@ -1,0 +1,44 @@
+// Recovered from language-server.exe @ 0x1442fe17a len=965
+// Original go pkg: google3/google/gdm/evergreen/evergreen_go_proto
+syntax = "proto3";
+
+package evergreen.v2;
+
+import "google/api/inclusion.proto";
+import public "google/gdm/evergreen/chunk.proto";
+import "google/protobuf/any.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+message Node {
+  string id = 1;
+  repeated string child_ids = 4;
+  optional evergreen.v2.Chunk chunk = 5;
+}
+
+message NodeFragment {
+  string id = 1;
+  int32 seq = 2;
+  bool continued = 3;
+  repeated string child_ids = 4;
+  optional evergreen.v2.Chunk chunk_fragment = 5;
+}
+
+message NamedParameter {
+  string name = 1;
+  string id = 2;
+}
+
+message TargetSpec {
+  string id = 1;
+  string signature = 2;
+  reserved 3;
+}
+
+message Action {
+  string name = 2;
+  repeated evergreen.v2.NamedParameter inputs = 3;
+  repeated evergreen.v2.NamedParameter outputs = 4;
+  repeated google.protobuf.Any configs = 5;
+  evergreen.v2.TargetSpec target_spec = 6;
+  reserved 1;
+}

@@ -1,0 +1,17 @@
+// Recovered from language-server.exe @ 0x1442e56cb len=682
+// Original go pkg: google3/privacy/data_governance/attributes/proto/geo_go_proto
+syntax = "proto3";
+
+package privacy.data_governance.attributes;
+
+import "google/api/inclusion.proto";
+import "privacy/data_governance/attributes/proto/classification.proto";
+
+message Geo {
+  message Data {
+    message DataCategory {
+      privacy.data_governance.attributes.classification.Category.HasCategory user_query = 1;
+    }
+    privacy.data_governance.attributes.Geo.Data.DataCategory data_category = 1;
+  }
+}

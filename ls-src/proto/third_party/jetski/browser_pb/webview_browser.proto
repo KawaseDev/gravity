@@ -1,0 +1,16 @@
+// Recovered from language-server.exe @ 0x1442ca5dd len=410
+// Original go pkg: google3/third_party/jetski/browser_pb/webview_browser_go_proto
+syntax = "proto3";
+
+package exa.browser_pb;
+
+option go_package = "google3/third_party/jetski/browser_pb/webview_browser_go_proto";
+
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+message WebviewBrowser {
+  string url = 1;
+  string blocked_url = 2;
+  string protected_auth_origin = 3;
+  repeated string visited_urls = 4;
+}

@@ -1,0 +1,30 @@
+// Recovered from language-server.exe @ 0x144333bab len=1608
+// Original go pkg: google3/privacy/data_governance/attributes/proto/privacy_documentation_go_proto
+syntax = "proto2";
+
+package privacy.data_governance.attributes;
+
+import "google/api/inclusion.proto";
+import "privacy/data_governance/attributes/proto/classification.proto";
+
+message PrivacyDocument {
+  message Eldar {
+    optional int64 id = 1;
+    optional int64 revision = 2;
+  }
+  message Buganizer {
+    optional int64 id = 1;
+  }
+  message Ariane {
+    optional int64 id = 1;
+  }
+  oneof documentation {
+    privacy.data_governance.attributes.PrivacyDocument.Eldar eldar = 1;
+    privacy.data_governance.attributes.PrivacyDocument.Buganizer buganizer = 2;
+    privacy.data_governance.attributes.PrivacyDocument.Ariane ariane = 3;
+  }
+}
+
+message PrivacyDocumentation {
+  repeated privacy.data_governance.attributes.PrivacyDocument document = 1;
+}

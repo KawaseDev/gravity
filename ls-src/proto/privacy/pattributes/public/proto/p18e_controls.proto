@@ -1,0 +1,17 @@
+// Recovered from language-server.exe @ 0x1442c297a len=345
+// Original go pkg: google3/privacy/pattributes/public/proto/p18e_controls_go_proto
+syntax = "proto2";
+
+package pattributes;
+
+import "google/api/inclusion.proto";
+
+message P18eControls {
+  enum Signals {
+    UNSPECIFIED = 0;
+    EXPLICIT_PTOKEN_ONLY = 2;
+    EXPLICIT_PTOKEN_AND_PRC = 3;
+    reserved 1;
+    reserved "NONE";
+  }
+}

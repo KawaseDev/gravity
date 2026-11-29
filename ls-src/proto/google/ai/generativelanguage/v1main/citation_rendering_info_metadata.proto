@@ -1,0 +1,87 @@
+// Recovered from language-server.exe @ 0x1443ddfee len=4773
+// Original go pkg: google3/google/ai/generativelanguage/v1main_citation_rendering_info_metadata_go_proto
+syntax = "proto3";
+
+package google.ai.generativelanguage.v1main;
+
+import "google/api/field_behavior.proto";
+import "google/api/inclusion.proto";
+import "google/api/visibility.proto";
+import "google/protobuf/timestamp.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+message CitationRenderingInfoMetadata {
+  message FileCitationRenderingInfoMetadata {
+    string name = 1;
+    string mime_type = 2;
+    string url = 3;
+    google.ai.generativelanguage.v1main.CitationRenderingInfoMetadata.ChatAnchorRenderingMetadata chat_anchor_rendering_metadata = 4;
+    google.ai.generativelanguage.v1main.CitationRenderingInfoMetadata.EmailAnchorRenderingMetadata email_anchor_rendering_metadata = 5;
+    google.ai.generativelanguage.v1main.CitationRenderingInfoMetadata.DocAnchorRenderingMetadata docs_anchor_rendering_metadata = 6;
+    google.ai.generativelanguage.v1main.CitationRenderingInfoMetadata.SlideAnchorRenderingMetadata slide_anchor_rendering_metadata = 7;
+    google.ai.generativelanguage.v1main.CitationRenderingInfoMetadata.SheetAnchorRenderingMetadata sheets_anchor_rendering_metadata = 8;
+    google.ai.generativelanguage.v1main.CitationRenderingInfoMetadata.WorkspaceRenderingMetadata workspace_rendering_metadata = 9;
+    google.ai.generativelanguage.v1main.CitationRenderingInfoMetadata.CommentThreadRenderingMetadata comment_thread_rendering_metadata = 10;
+    google.ai.generativelanguage.v1main.CitationRenderingInfoMetadata.MeetAnchorRenderingMetadata meet_anchor_rendering_metadata = 11;
+  }
+  message ChatAnchorRenderingMetadata {
+    enum ChatSpaceType {
+      CHAT_SPACE_TYPE_UNSPECIFIED = 0;
+      SPACE = 1;
+      GROUP_CHAT = 2;
+      HUMAN_TO_HUMAN_DM = 3;
+      HUMAN_TO_BOT_DM = 4;
+    }
+    message ChatAttachment {
+      string attachment_name = 1;
+      string mime_type = 2;
+    }
+    string message_sender_name = 1;
+    google.protobuf.Timestamp message_creation_time = 2;
+    string message_snippet = 3;
+    google.ai.generativelanguage.v1main.CitationRenderingInfoMetadata.ChatAnchorRenderingMetadata.ChatSpaceType chat_space_type = 4;
+    google.ai.generativelanguage.v1main.CitationRenderingInfoMetadata.ChatAnchorRenderingMetadata.ChatAttachment attachment = 5;
+  }
+  message WorkspaceRenderingMetadata {
+    bool eligible_for_abuse_report = 1;
+    bool hide_inline_citation = 2;
+  }
+  message EmailAnchorRenderingMetadata {
+    message EmailAttachment {
+      string url = 1;
+      string mime_type = 2;
+      string name = 3;
+    }
+    string message_url = 1;
+    google.ai.generativelanguage.v1main.CitationRenderingInfoMetadata.EmailAnchorRenderingMetadata.EmailAttachment email_attachment = 2;
+  }
+  message DocAnchorRenderingMetadata {
+    string tab_title = 1;
+    string heading_title = 2;
+  }
+  message SlideAnchorRenderingMetadata {
+    int32 slide_number = 1;
+    string slide_title = 2;
+  }
+  message SheetAnchorRenderingMetadata {
+    string tab_title = 1;
+  }
+  message CommentThreadRenderingMetadata {
+    string author_name = 1;
+    string comment_snippet = 2;
+    google.protobuf.Timestamp create_time = 3;
+  }
+  message MeetAnchorRenderingMetadata {
+    enum ContextType {
+      CONTEXT_TYPE_UNSPECIFIED = 0;
+      TRANSCRIPT = 1;
+      ATTENDANCE = 2;
+      CALENDAR = 3;
+      BRIEF = 4;
+      PRESENTATION_SCREENSHOTS = 5;
+      ACTION_ITEMS = 6;
+    }
+    google.ai.generativelanguage.v1main.CitationRenderingInfoMetadata.MeetAnchorRenderingMetadata.ContextType context_type = 1;
+  }
+  google.ai.generativelanguage.v1main.CitationRenderingInfoMetadata.FileCitationRenderingInfoMetadata file_citation_rendering_info_metadata = 1;
+}

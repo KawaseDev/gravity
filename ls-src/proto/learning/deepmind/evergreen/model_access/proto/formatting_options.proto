@@ -1,0 +1,13 @@
+// Recovered from language-server.exe @ 0x1442e7a0a len=719
+// Original go pkg: google3/learning/deepmind/evergreen/model_access/proto/formatting_options_go_proto
+syntax = "proto3";
+
+package deepmind.evergreen.v1;
+
+import "google/api/inclusion.proto";
+
+message FormattingOptions {
+  optional bool enable_formatting = 1;
+  optional bool return_formatted_prompt = 2;
+  optional bool limit_returned_prompt_to_text = 3;
+}

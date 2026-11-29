@@ -1,0 +1,28 @@
+// Recovered from language-server.exe @ 0x1442f9050 len=924
+// Original go pkg: google3/devtools/jetski/telemetry/extensions/jetski_telemetry_extensions_go_proto
+edition = "2023";
+
+package devtools.jetski.telemetry.extensions;
+
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+message TrustedCliDecisionEvent {
+  string trajectory_id = 1;
+  string execution_id = 2;
+  int32 step_index = 3;
+  string invocation_id = 4;
+  uint32 decision_seq = 5;
+  string plugin_id = 6;
+  string binary = 7;
+  string action = 8;
+  string rule_id = 9;
+  string mode = 10;
+  string verdict = 11;
+  string reason = 12;
+  string requested_grant = 13;
+  string matched_grant = 14;
+  int64 latency_ms = 15;
+  bool timed_out = 16;
+  bool truncated = 17;
+  string error = 18;
+}

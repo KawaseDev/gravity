@@ -1,0 +1,10 @@
+// Recovered from language-server.exe @ 0x1442a837b len=194
+// Original go pkg: google3/google/protobuf/empty_go_proto
+syntax = "proto3";
+
+package google.protobuf;
+
+option go_package = "google.golang.org/protobuf/types/known/emptypb";
+
+message Empty {
+}

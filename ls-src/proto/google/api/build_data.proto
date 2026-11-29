@@ -1,0 +1,21 @@
+// Recovered from language-server.exe @ 0x1442e5975 len=684
+// Original go pkg: google3/google/api/service_config_go_proto
+syntax = "proto3";
+
+package google.api;
+
+option go_package = "google.golang.org/genproto/googleapis/api/serviceconfig;serviceconfig";
+
+import "google/api/inclusion.proto";
+import "google/api/visibility.proto";
+import "google/protobuf/timestamp.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+message ConfigGeneratorBuildData {
+  optional int64 changelist = 1;
+  google.protobuf.Timestamp invocation_time = 2;
+}
+
+message BuildData {
+  google.api.ConfigGeneratorBuildData config_generator = 1;
+}

@@ -1,0 +1,15 @@
+// Recovered from language-server.exe @ 0x1442efc46 len=802
+// Original go pkg: google3/privacy/data_governance/attributes/proto/face_authentication_go_proto
+syntax = "proto2";
+
+package privacy.data_governance.attributes;
+
+import "google/api/inclusion.proto";
+import "privacy/data_governance/attributes/proto/classification.proto";
+
+message FaceAuthentication {
+  message Data {
+    optional privacy.data_governance.attributes.classification.Category.HasCategory face_data = 1;
+    optional privacy.data_governance.attributes.classification.Category.HasCategory face_derived_data = 2;
+  }
+}

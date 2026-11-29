@@ -1,0 +1,11 @@
+// Recovered from language-server.exe @ 0x1442c4c11 len=367
+// Original go pkg: google3/frameworks/client/logging/proto/client_event_trace_go_proto
+edition = "2023";
+
+package frameworks.client.logging.proto;
+
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+message ClientEventTrace {
+  repeated string span_name = 1;
+}

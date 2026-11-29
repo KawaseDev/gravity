@@ -1,0 +1,7 @@
+// Recovered from language-server.exe @ 0x1442a8683 len=194
+// Original go pkg: google3/cloud/security/kms/boq/keytracking/proto/key_tracking_annotations_go_proto
+edition = "2023";
+
+package keytracking;
+
+import "net/proto2/proto/descriptor.proto";

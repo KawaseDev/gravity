@@ -1,0 +1,19 @@
+// Recovered from language-server.exe @ 0x1442b9139 len=276
+// Original go pkg: google3/third_party/jetski/product_api_pb/v1/content_go_proto
+syntax = "proto3";
+
+package jetski.product.v1;
+
+import "google/api/field_behavior.proto";
+
+message Media {
+  string mime_type = 1;
+  bytes data = 2;
+}
+
+message Content {
+  oneof content {
+    string text = 1;
+    jetski.product.v1.Media media = 2;
+  }
+}

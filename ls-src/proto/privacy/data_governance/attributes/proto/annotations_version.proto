@@ -1,0 +1,14 @@
+// Recovered from language-server.exe @ 0x1442e8b09 len=732
+// Original go pkg: google3/privacy/data_governance/attributes/proto/annotations_version_go_proto
+syntax = "proto3";
+
+package privacy.data_governance.attributes;
+
+import "google/api/inclusion.proto";
+import "net/proto2/proto/descriptor.proto";
+import "privacy/data_governance/attributes/proto/version_specification.proto";
+
+enum AnnotationsVersion {
+  VERSION_UNDEFINED = 0;
+  V1 = 1;
+}

@@ -1,0 +1,13 @@
+// Recovered from language-server.exe @ 0x1442d1293 len=472
+// Original go pkg: google3/learning/agents/agency/proto/storage_options_go_proto
+edition = "2023";
+
+package agency;
+
+import "google/api/inclusion.proto";
+import "google/api/visibility.proto";
+import "third_party/jetski_prod/actor/proto/custom_extensions.proto";
+
+message StorageOptions {
+  agency.CustomExtensions custom_extensions = 1;
+}

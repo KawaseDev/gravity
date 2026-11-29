@@ -1,0 +1,102 @@
+// Recovered from language-server.exe @ 0x14440dfc7 len=6023
+// Original go pkg: google3/learning/genai/api/webhooks/proto/webhook_messages_go_proto
+syntax = "proto3";
+
+package genai;
+
+import "google/api/field_behavior.proto";
+import "google/api/inclusion.proto";
+import "google/api/resource.proto";
+import "google/protobuf/field_mask.proto";
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+import "learning/genai/api/genai_versioning.proto";
+import "net/proto2/contrib/validator/annotations.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+message Webhook {
+  enum WebhookState {
+    WEBHOOK_STATE_UNSPECIFIED = 0;
+    WEBHOOK_STATE_ENABLED = 1;
+    WEBHOOK_STATE_DISABLED = 2;
+    WEBHOOK_STATE_DISABLED_DUE_TO_FAILED_DELIVERIES = 3;
+  }
+  string name = 1;
+  string uri = 2;
+  repeated string subscribed_events = 3;
+  google.protobuf.Timestamp create_time = 4;
+  google.protobuf.Timestamp update_time = 5;
+  repeated genai.SigningSecret signing_secrets = 6;
+  genai.Webhook.WebhookState state = 7;
+  string new_signing_secret = 8;
+  string id = 9;
+}
+
+message WebhookUpdate {
+  optional string name = 1;
+  optional string uri = 2;
+  repeated string subscribed_events = 3;
+  optional genai.Webhook.WebhookState state = 4;
+}
+
+message SigningSecret {
+  string truncated_secret = 1;
+  google.protobuf.Timestamp expire_time = 2;
+}
+
+message CreateWebhookRequest {
+  genai.Webhook webhook = 1;
+  reserved 2;
+  reserved "webhook_id";
+}
+
+message GetWebhookRequest {
+  string id = 1;
+}
+
+message ListWebhooksRequest {
+  int32 page_size = 1;
+  string page_token = 2;
+}
+
+message ListWebhooksResponse {
+  repeated genai.Webhook webhooks = 1;
+  string next_page_token = 2;
+}
+
+message UpdateWebhookRequest {
+  genai.WebhookUpdate webhook = 1;
+  string id = 3;
+  google.protobuf.FieldMask update_mask = 2;
+}
+
+message DeleteWebhookRequest {
+  string id = 1;
+}
+
+message RotateSigningSecretRequest {
+  enum RevocationBehavior {
+    REVOCATION_BEHAVIOR_UNSPECIFIED = 0;
+    REVOKE_PREVIOUS_SECRETS_AFTER_H24 = 1;
+    REVOKE_PREVIOUS_SECRETS_IMMEDIATELY = 2;
+  }
+  string id = 1;
+  genai.RotateSigningSecretRequest.RevocationBehavior revocation_behavior = 2;
+}
+
+message RotateSigningSecretResponse {
+  string secret = 1;
+}
+
+message PingWebhookRequest {
+  string id = 1;
+}
+
+message PingWebhookResponse {
+}
+
+message WebhookConfig {
+  repeated string uris = 1;
+  google.protobuf.Struct user_metadata = 3;
+  reserved 2;
+}

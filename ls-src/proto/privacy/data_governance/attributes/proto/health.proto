@@ -1,0 +1,21 @@
+// Recovered from language-server.exe @ 0x144389826 len=2995
+// Original go pkg: google3/privacy/data_governance/attributes/proto/health_go_proto
+syntax = "proto3";
+
+package privacy.data_governance.attributes;
+
+import "google/api/inclusion.proto";
+import "privacy/data_governance/attributes/proto/classification.proto";
+
+message Health {
+  message Process {
+    optional bool p18e_health_read_approval = 1;
+  }
+  message Storage {
+    optional bool p18e_approved_to_contain_health = 1;
+    optional bool p18e_health_read_enforcement_optin = 2;
+    optional bool p18e_health_write_enforcement_optin = 3;
+    optional bool p18e_health_read_enforcement_optout = 4;
+    optional bool p18e_health_write_enforcement_optout = 5;
+  }
+}

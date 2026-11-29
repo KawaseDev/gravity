@@ -1,0 +1,416 @@
+// Recovered from language-server.exe @ 0x14457cede len=21584
+// Original go pkg: google3/learning/genai/api/interactions/proto/events_go_proto
+edition = "2023";
+
+package genai;
+
+import "google/api/field_behavior.proto";
+import "google/api/inclusion.proto";
+import "google/api/resource.proto";
+import "google/api/visibility.proto";
+import "google/protobuf/duration.proto";
+import "google/rpc/status.proto";
+import "learning/agents/agency/proto/storage_options.proto";
+import "learning/genai/api/genai_versioning.proto";
+import "learning/genai/api/interactions/proto/agents.proto";
+import "learning/genai/api/interactions/proto/content.proto";
+import "learning/genai/api/interactions/proto/elicitation.proto";
+import "learning/genai/api/interactions/proto/environment.proto";
+import "learning/genai/api/interactions/proto/execution_options.proto";
+import "learning/genai/api/interactions/proto/hooks.proto";
+import "learning/genai/api/interactions/proto/interaction.proto";
+import "learning/genai/api/interactions/proto/interaction_config_update.proto";
+import "learning/genai/api/interactions/proto/media_stream_steps.proto";
+import "learning/genai/api/interactions/proto/models.proto";
+import "learning/genai/api/interactions/proto/remote_environment.proto";
+import "learning/genai/api/interactions/proto/response_format.proto";
+import "learning/genai/api/interactions/proto/runtime_context_update.proto";
+import "learning/genai/api/interactions/proto/sse_events.proto";
+import "learning/genai/api/interactions/proto/state_update.proto";
+import "learning/genai/api/interactions/proto/steps.proto";
+import "learning/genai/api/interactions/proto/tools.proto";
+import "learning/genai/api/interactions/proto/user_action_input.proto";
+import "learning/genai/api/interactions/proto/user_steps.proto";
+import "learning/genai/api/parsing/genai_json_annotations.proto";
+import "learning/genai/api/webhooks/proto/webhook_messages.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+enum InputDeliveryMode {
+  INPUT_DELIVERY_MODE_UNSPECIFIED = 0;
+  QUEUE = 1;
+  IMMEDIATE = 2;
+  SILENT = 3;
+  BLOCKING = 4;
+  ONLY_IF_IDLE = 5;
+}
+
+message ClientEventBatch {
+  repeated genai.ClientEvent events = 1;
+  int64 ack_output_seq_num = 2;
+  int64 ack_output_epoch = 11;
+  string parent = 10;
+  oneof connect_request {
+    genai.CreateInteractionEvent create_interaction = 7;
+    genai.ReconnectInteractionEvent reconnect_interaction = 8;
+  }
+  oneof end_request {
+    genai.CompleteInteractionEvent complete_interaction = 5;
+    genai.CancelInteractionEvent cancel_interaction = 6;
+    genai.DisconnectEvent disconnect = 9;
+  }
+}
+
+message ClientEvent {
+  int64 seq_num = 10;
+  int64 timestamp_micros = 11;
+  oneof event_type {
+    genai.Payload payload = 3;
+    genai.RetryInteractionEvent retry_interaction = 4;
+  }
+}
+
+message ServerEventBatch {
+  repeated genai.ServerEvent events = 1;
+  int64 ack_input_seq_num = 2;
+  int64 commit_output_seq_num = 11;
+  int64 epoch = 12;
+  oneof connect_reply {
+    genai.InteractionCreatedEvent interaction_created = 7;
+    genai.InteractionReconnectedEvent interaction_reconnected = 8;
+  }
+  oneof end_signal {
+    genai.InteractionCompletedEvent interaction_completed = 6;
+    genai.ReconnectionRequiredEvent reconnection_required = 9;
+    genai.Yield yield = 10;
+  }
+}
+
+message FunctionInvocation {
+  string call_id = 1;
+  string name = 2;
+  genai.Struct arguments = 3;
+}
+
+message FunctionResultEvent {
+  string call_id = 1;
+  string name = 2;
+  bool is_error = 3;
+  genai.Value result = 4;
+  reserved "event_type";
+}
+
+message ElicitationResultEvent {
+  string elicitation_id = 1;
+  oneof result {
+    genai.ContentList user_input = 2;
+    genai.UserTimeout user_timeout = 3;
+    genai.ConfirmationResponse confirmation = 4;
+    genai.MultipleChoiceResponse multiple_choice = 5;
+  }
+  reserved "event_type";
+}
+
+message SkillDeclaration {
+  string name = 1;
+  string description = 2;
+}
+
+message SlashCommandDeclaration {
+  string name = 1;
+  string description = 2;
+}
+
+message CapabilitiesUpdate {
+  repeated genai.SkillDeclaration available_skills = 1;
+  repeated genai.SkillDeclaration added_skills = 2;
+  repeated string removed_skill_names = 3;
+  repeated genai.SlashCommandDeclaration available_slash_commands = 4;
+}
+
+message ServerEvent {
+  int64 seq_num = 10;
+  int64 timestamp_micros = 11;
+  int64 previous_seq_num_gap = 15;
+  genai.Interaction.Usage usage = 12;
+  genai.Interaction.LogprobsResult logprobs_result = 13;
+  bytes continuation_token = 17;
+  oneof event_type {
+    genai.Payload payload = 3;
+    genai.InteractionPausedEvent interaction_paused = 5 [deprecated = true];
+    genai.Pivot pivot = 14;
+    genai.InputPayload input_payload = 18;
+  }
+}
+
+message CreateInteractionEvent {
+  string unique_creation_token = 1;
+  string interaction_id = 22;
+  string parent_interaction_id = 2;
+  string system_instruction = 5;
+  repeated genai.Content developer_instructions = 20;
+  genai.AppendedDeveloperInstructions appended_developer_instructions = 21;
+  string previous_interaction_id = 15;
+  repeated genai.Step inputs = 6;
+  repeated genai.Tool tools = 7;
+  repeated string workspace_paths = 111;
+  repeated genai.ResponseModality response_modalities = 10;
+  repeated genai.ResponseFormat response_format = 12;
+  bool store = 50;
+  bool background = 51;
+  agency.StorageOptions storage_options = 52;
+  genai.ExecutionOptions execution_options = 23;
+  string client_id = 18;
+  map<string, string> labels = 24;
+  genai.TriggerMetadata trigger_metadata = 25;
+  bytes continuation_token = 26;
+  genai.ServiceTier service_tier = 13;
+  genai.WebhookConfig webhook_config = 14;
+  oneof config {
+    genai.ModelInteraction model_interaction = 3;
+    genai.AgentInteraction agent_interaction = 4;
+  }
+  oneof initial_history {
+    genai.InitialSteps initial_steps = 27;
+    string fork_from_interaction_id = 28 [deprecated = true];
+    genai.InteractionReference forked_interaction = 29;
+  }
+  oneof environment {
+    string env_id = 8;
+    genai.EnvironmentConfig remote_environment = 9;
+    genai.LocalEnvironmentConfig local_environment = 105;
+    genai.SelfHostedEnvironmentConfig self_hosted_environment = 106;
+  }
+  extensions 1000 to max;
+  reserved 11;
+  reserved 16;
+  reserved 17;
+  reserved 19;
+  reserved "event_type", "mode", "live_config";
+}
+
+message InitialSteps {
+  repeated genai.Step steps = 1;
+}
+
+message InteractionReference {
+  message StepFilter {
+    int64 max_step_index = 1;
+  }
+  string interaction_id = 1;
+  genai.InteractionReference.StepFilter step_filter = 2;
+}
+
+message InteractionCreatedEvent {
+  string interaction_id = 1;
+  repeated genai.SkillDeclaration available_skills = 2;
+  repeated genai.SlashCommandDeclaration available_slash_commands = 3;
+  bool is_durable = 4;
+  int64 epoch = 5;
+  reserved "event_type";
+}
+
+message ReconnectInteractionEvent {
+  string interaction_id = 1;
+  int64 next_output_seq_num = 2;
+  bool skip_buffered_output = 8;
+  bool background = 3;
+  agency.StorageOptions storage_options = 4;
+  string client_id = 5;
+  string last_event_id = 6;
+  genai.TriggerMetadata trigger_metadata = 7;
+  int64 epoch = 9;
+  string lease_token = 10;
+  reserved "event_type";
+}
+
+message TriggerMetadata {
+  string trigger_id = 1;
+  string trigger_run_id = 2;
+}
+
+message InteractionReconnectedEvent {
+  int64 next_input_seq_num = 1;
+  int64 epoch = 2;
+  int64 next_output_seq_num = 3;
+  reserved "event_type";
+}
+
+message CompleteInteractionEvent {
+  reserved "event_type";
+}
+
+message CancelInteractionEvent {
+  reserved "event_type";
+}
+
+message DisconnectEvent {
+  reserved "event_type";
+}
+
+message InteractionCompletedEvent {
+  google.rpc.Status status = 1;
+  string created = 2;
+  string updated = 3;
+  genai.Interaction.Usage usage = 4;
+  genai.Interaction.LogprobsResult logprobs_result = 5;
+  genai.Interaction.Status interaction_status = 6;
+  extensions 1000 to max;
+  reserved "event_type";
+}
+
+message ReconnectionRequiredEvent {
+  reserved "event_type";
+}
+
+message RetryInteractionEvent {
+  reserved "event_type";
+}
+
+message InteractionPausedEvent {
+  google.rpc.Status status = 1;
+  reserved "event_type";
+}
+
+message Pivot {
+  enum PivotDecision {
+    UNSPECIFIED = 0;
+    FULL_REWRITE = 1;
+    PUNT = 2;
+    SOFT_PUNT = 3;
+  }
+  genai.Pivot.PivotDecision decision = 1;
+  reserved "event_type";
+}
+
+message Payload {
+  string sub_interaction_id = 6;
+  string client_payload_id = 24;
+  oneof event_type {
+    genai.Step step = 11;
+    genai.StepStart step_start = 1;
+    genai.StepDelta step_delta = 2;
+    genai.StepStop step_stop = 3;
+    genai.LiveUserInputStep user_input = 200 [deprecated = true];
+    genai.MediaStreamStart media_stream_start = 210;
+    genai.MediaStreamAppend media_stream_append = 202;
+    genai.MediaStreamEnd media_stream_end = 211;
+    genai.RuntimeContextUpdate runtime_context_update = 205;
+    genai.InputEvent input = 207;
+    genai.InputCommitEvent input_commit = 208;
+    genai.InteractionConfigUpdate interaction_config_update = 209;
+    genai.ErrorEvent error = 12;
+    genai.PlaybackAwaitingEvent playback_awaiting = 20;
+    genai.PlaybackInterruptionEvent playback_interruption = 21;
+    genai.PlaybackCompleteEvent playback_complete = 22;
+    genai.AudioTruncationEvent audio_truncation = 23;
+    genai.StateUpdate state_update = 13;
+    genai.Interaction.Usage usage_update = 30;
+    genai.FunctionInvocation function_invocation = 14;
+    genai.CallHookRequest call_hook_request = 15;
+    genai.FilesystemRequest filesystem_request = 31;
+    genai.CommandExecutionRequest command_execution_request = 32;
+    genai.CapabilitiesUpdate capabilities_update = 17;
+    genai.LedgerRecordEvent ledger_record = 35;
+    genai.HookRequest hook_request = 36;
+    genai.OutputMediaStreamStart output_media_stream_start = 38;
+    genai.OutputMediaStreamAppend output_media_stream_append = 39;
+    genai.OutputMediaStreamEnd output_media_stream_end = 40;
+    genai.TranscriptEventStart transcript_start = 41;
+    genai.TranscriptEventDelta transcript_delta = 42;
+    genai.TranscriptEventStop transcript_stop = 43;
+    genai.CallHookResponse call_hook_response = 16;
+    genai.FilesystemResponse filesystem_response = 33;
+    genai.CommandExecutionResponse command_execution_response = 34;
+    genai.HookResponse hook_response = 37;
+    genai.UserActionInput user_action = 28;
+    genai.WorldSetupEvent world_setup = 29;
+    genai.FunctionResultEvent function_result = 18;
+    genai.ElicitationResultEvent elicitation_result = 19;
+  }
+  extensions 1000 to max;
+  reserved 8;
+  reserved 201;
+  reserved 203;
+  reserved 204;
+  reserved 206;
+  reserved "type", "media_stream_commit", "media_stream_clear", "end_of_input";
+}
+
+message InputPayload {
+  genai.Payload payload = 1;
+  string client_id = 2;
+  int64 input_seq_num = 3;
+}
+
+message Yield {
+  int64 next_input_seq_num = 1;
+  int64 last_output_seq_num = 2;
+  reserved "event_type";
+}
+
+message InputQueuingStrategy {
+  enum Priority {
+    PRIORITY_UNSPECIFIED = 0;
+    LOW = 1;
+    MEDIUM = 2;
+    HIGH = 3;
+    CRITICAL = 4;
+  }
+  genai.InputQueuingStrategy.Priority priority = 1;
+  bool allow_eviction = 2;
+}
+
+message ThinkerInvocationResultMetadata {
+  enum Status {
+    STATUS_UNSPECIFIED = 0;
+    IN_PROGRESS = 1;
+    RESOLVED = 2;
+  }
+  repeated string invocation_ids = 1;
+  genai.ThinkerInvocationResultMetadata.Status status = 2;
+}
+
+message InputEvent {
+  repeated genai.Content content = 1;
+  repeated genai.UserInputContent input_content = 6;
+  repeated genai.Step steps = 9;
+  genai.InputDeliveryMode mode = 3;
+  repeated string resolved_thinker_invocation_ids = 4 [deprecated = true];
+  genai.InputQueuingStrategy queuing_strategy = 7;
+  genai.ThinkerInvocationResultMetadata thinker_invocation_result_metadata = 8;
+  reserved 5;
+  reserved "event_type";
+}
+
+message WorldSetupEvent {
+  genai.TextContent world_prompt = 1;
+  genai.ImageContent reference_image = 2;
+  reserved "event_type";
+}
+
+message PlaybackAwaitingEvent {
+  int32 source_step_index = 1;
+  reserved "event_type";
+}
+
+message PlaybackInterruptionEvent {
+  int32 source_step_index = 1;
+  reserved "event_type";
+}
+
+message PlaybackCompleteEvent {
+  int32 source_step_index = 1;
+  google.protobuf.Duration audio_duration = 2;
+  reserved "event_type";
+}
+
+message AudioTruncationEvent {
+  int32 source_step_index = 1;
+  google.protobuf.Duration truncated_audio_duration = 2;
+  reserved "event_type";
+}
+
+message LedgerRecordEvent {
+  bytes record = 1;
+  reserved "event_type";
+}

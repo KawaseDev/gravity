@@ -1,0 +1,79 @@
+// Recovered from language-server.exe @ 0x1443852ee len=2932
+// Original go pkg: google3/google/internal/cloud/code/v1internal/v1internal_prediction_service_go_proto
+syntax = "proto3";
+
+package google.internal.cloud.code.v1internal;
+
+import "google/api/field_behavior.proto";
+import "google/api/field_info.proto";
+import "google/api/policy.proto";
+import "google/protobuf/timestamp.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+enum QuotaSummaryBankedResetIneligibleReason {
+  QUOTA_SUMMARY_BANKED_RESET_INELIGIBLE_REASON_UNSPECIFIED = 0;
+  QUOTA_SUMMARY_BANKED_RESET_INELIGIBLE_REASON_USAGE_BELOW_THRESHOLD = 1;
+}
+
+enum ModelAvailabilityState {
+  MODEL_AVAILABILITY_STATE_UNSPECIFIED = 0;
+  MODEL_AVAILABILITY_STATE_OPERATIONAL = 1;
+  MODEL_AVAILABILITY_STATE_HIGH_TRAFFIC = 2;
+  MODEL_AVAILABILITY_STATE_CONGESTED = 3;
+}
+
+message RetrieveUserQuotaSummaryRequest {
+  string project = 1;
+}
+
+message QuotaSummaryBucket {
+  string bucket_id = 1;
+  string display_name = 2;
+  string description = 7;
+  string window = 3;
+  bool disabled = 8;
+  google.protobuf.Timestamp reset_time = 6;
+  oneof remaining {
+    float remaining_fraction = 4;
+    int64 remaining_amount = 5;
+  }
+}
+
+message QuotaSummaryGroup {
+  string display_name = 2;
+  string description = 3;
+  repeated google.internal.cloud.code.v1internal.QuotaSummaryBucket buckets = 1;
+}
+
+message QuotaSummaryModelAvailability {
+  google.internal.cloud.code.v1internal.ModelAvailabilityState state = 1;
+  string explanation = 2;
+}
+
+message RetrieveUserQuotaSummaryResponse {
+  repeated google.internal.cloud.code.v1internal.QuotaSummaryBucket buckets = 1 [deprecated = true];
+  repeated google.internal.cloud.code.v1internal.QuotaSummaryGroup groups = 2;
+  string description = 3;
+  map<string, google.internal.cloud.code.v1internal.QuotaSummaryModelAvailability> model_availabilities = 4;
+  repeated google.internal.cloud.code.v1internal.QuotaSummaryBankedReset banked_resets = 5;
+}
+
+message QuotaSummaryBankedReset {
+  string reset_id = 1;
+  string display_label = 2;
+  google.protobuf.Timestamp expire_time = 3;
+  bool claimable = 4;
+  google.internal.cloud.code.v1internal.QuotaSummaryBankedResetIneligibleReason ineligible_reason = 5;
+  int32 remaining_count = 6;
+  repeated string bucket_ids = 7;
+}
+
+message ClaimBankedQuotaResetRequest {
+  string project = 1;
+  string reset_id = 2;
+  string request_id = 3;
+}
+
+message ClaimBankedQuotaResetResponse {
+  google.internal.cloud.code.v1internal.RetrieveUserQuotaSummaryResponse quota_summary = 1;
+}

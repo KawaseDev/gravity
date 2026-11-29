@@ -1,0 +1,12 @@
+// Recovered from language-server.exe @ 0x1442b240c len=239
+// Original go pkg: google3/google/protobuf/any_go_proto
+syntax = "proto3";
+
+package google.protobuf;
+
+option go_package = "google.golang.org/protobuf/types/known/anypb";
+
+message Any {
+  string type_url = 1;
+  bytes value = 2;
+}

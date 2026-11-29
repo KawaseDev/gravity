@@ -1,0 +1,12 @@
+// Recovered from language-server.exe @ 0x1442c57a9 len=376
+// Original go pkg: google3/devtools/jetski/telemetry/extensions/jetski_telemetry_extensions_go_proto
+edition = "2023";
+
+package devtools.jetski.telemetry.extensions;
+
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+import "third_party/jetski/codeium_common_pb/codeium_common.proto";
+
+message ErrorTraceMetadata {
+  exa.codeium_common_pb.ErrorTrace error_trace = 1;
+}

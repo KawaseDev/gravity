@@ -1,0 +1,16 @@
+// Recovered from language-server.exe @ 0x1442d3fd9 len=498
+// Original go pkg: google3/wireless/android/play/playlog/proto/device_restriction_enum_go_proto
+syntax = "proto2";
+
+package wireless_android_play_playlog;
+
+import "google/api/inclusion.proto";
+import "logs/proto/logs_annotations/logs_annotations.proto";
+
+message DeviceRestriction {
+  enum Id {
+    NO_RESTRICTION = 0;
+    SIDEWINDER_DEVICE = 1;
+    LATCHSKY_DEVICE = 2;
+  }
+}

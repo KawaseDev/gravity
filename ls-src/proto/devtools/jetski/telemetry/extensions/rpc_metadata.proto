@@ -1,0 +1,14 @@
+// Recovered from language-server.exe @ 0x1442c6b02 len=387
+// Original go pkg: google3/devtools/jetski/telemetry/extensions/jetski_telemetry_extensions_go_proto
+edition = "2023";
+
+package devtools.jetski.telemetry.extensions;
+
+import "google/rpc/code.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+message RpcMetadata {
+  string rpc_name = 1;
+  google.rpc.Code status_code = 2;
+  int64 latency_ms = 3;
+}

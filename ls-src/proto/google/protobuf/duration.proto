@@ -1,0 +1,12 @@
+// Recovered from language-server.exe @ 0x1442b4e4e len=254
+// Original go pkg: google3/google/protobuf/duration_go_proto
+syntax = "proto3";
+
+package google.protobuf;
+
+option go_package = "google.golang.org/protobuf/types/known/durationpb";
+
+message Duration {
+  int64 seconds = 1;
+  int32 nanos = 2;
+}

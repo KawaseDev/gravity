@@ -1,0 +1,23 @@
+// Recovered from language-server.exe @ 0x144320e1a len=1364
+// Original go pkg: google3/logs/proto/logs_annotations/logs_annotations_go_proto
+syntax = "proto2";
+
+package logs_proto;
+
+option go_package = "/logsannotations";
+
+import "net/proto2/proto/descriptor.proto";
+
+enum TombstoneType {
+  TOMBSTONE_UNSPECIFIED = 0;
+  TOMBSTONE_RETAIN = 1;
+  TOMBSTONE_DROP = 2;
+}
+
+message MessageDetails {
+  message Type {
+    required string source_type = 1;
+    required string log_type = 2;
+  }
+  repeated logs_proto.MessageDetails.Type may_appear_in = 1;
+}

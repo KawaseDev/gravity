@@ -1,0 +1,9 @@
+// Recovered from language-server.exe @ 0x1442c22c7 len=341
+// Original go pkg: google3/learning/genai/api/interactions/proto/cache_control_go_proto
+edition = "2023";
+
+package genai;
+
+message CacheControl {
+  bool checkpoint = 1;
+}

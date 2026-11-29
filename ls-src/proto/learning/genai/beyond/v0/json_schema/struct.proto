@@ -1,0 +1,35 @@
+// Recovered from language-server.exe @ 0x1442ebca3 len=762
+// Original go pkg: google3/learning/genai/beyond/v0/json_schema/struct_go_proto
+edition = "2023";
+
+package beyond.json_schema;
+
+import "google/api/inclusion.proto";
+
+enum OrderedNullValue {
+  NULL_VALUE = 0;
+}
+
+message OrderedStruct {
+  repeated beyond.json_schema.OrderedFieldEntry fields = 1;
+}
+
+message OrderedFieldEntry {
+  string key = 1;
+  beyond.json_schema.OrderedValue value = 2;
+}
+
+message OrderedValue {
+  oneof kind {
+    beyond.json_schema.OrderedNullValue null_value = 1;
+    double number_value = 2;
+    string string_value = 3;
+    bool bool_value = 4;
+    beyond.json_schema.OrderedStruct struct_value = 5;
+    beyond.json_schema.OrderedListValue list_value = 6;
+  }
+}
+
+message OrderedListValue {
+  repeated beyond.json_schema.OrderedValue values = 1;
+}

@@ -1,0 +1,20 @@
+// Recovered from language-server.exe @ 0x1442dcdfc len=592
+// Original go pkg: google3/google/api/service_config_go_proto
+syntax = "proto3";
+
+package google.api;
+
+option go_package = "google.golang.org/genproto/googleapis/api/serviceconfig;serviceconfig";
+
+import "google/api/inclusion.proto";
+import "google/api/policy.proto";
+
+message Logging {
+  message LoggingDestination {
+    string monitored_resource = 3;
+    repeated string logs = 1;
+    reserved 2;
+  }
+  repeated google.api.Logging.LoggingDestination producer_destinations = 1;
+  repeated google.api.Logging.LoggingDestination consumer_destinations = 2;
+}

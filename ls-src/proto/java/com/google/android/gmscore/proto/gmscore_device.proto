@@ -1,0 +1,15 @@
+// Recovered from language-server.exe @ 0x1442dcbad len=591
+// Original go pkg: google3/java/com/google/android/gmscore/proto/gmscore_device_pb2_go_proto
+syntax = "proto2";
+
+package com.google.android.gmscore.proto;
+
+import "gmscore/platform/proto/device_types.proto";
+import "google/api/inclusion.proto";
+import "logs/proto/logs_annotations/logs_annotations.proto";
+
+message GmsCoreDeviceInfo {
+  optional gms.platform.DeviceType device_type = 1;
+  optional int64 gms_apex_version = 2;
+  optional gms.platform.DeviceSubType device_sub_type = 3;
+}

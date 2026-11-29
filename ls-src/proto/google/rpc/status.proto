@@ -1,0 +1,15 @@
+// Recovered from language-server.exe @ 0x1442bd2c0 len=304
+// Original go pkg: google3/google/rpc/status_go_proto
+syntax = "proto3";
+
+package google.rpc;
+
+option go_package = "google.golang.org/genproto/googleapis/rpc/status;status";
+
+import "google/protobuf/any.proto";
+
+message Status {
+  int32 code = 1;
+  string message = 2;
+  repeated google.protobuf.Any details = 3;
+}

@@ -1,0 +1,24 @@
+// Recovered from language-server.exe @ 0x14436e381 len=2624
+// Original go pkg: google3/dataresidency/mapping/workspace/workspace_locations_enum_go_proto
+syntax = "proto3";
+
+package data_residency.mapping.workspace;
+
+import "google/api/inclusion.proto";
+import "privacy/data_governance/attributes/proto/classification.proto";
+
+enum WorkspaceDataResidencyLocation {
+  WORKSPACE_DATA_RESIDENCY_LOCATION_UNSPECIFIED = 0;
+  EU = 1;
+  US = 2;
+  CA = 3;
+  AU = 4;
+  BR = 5;
+  IN = 6;
+  JP = 7;
+  GB = 8;
+  PROTOTYPE = 10 [deprecated = true];
+  REGIONPROTOTYPE = 11 [deprecated = true];
+  XX = 12;
+  DE = 13;
+}

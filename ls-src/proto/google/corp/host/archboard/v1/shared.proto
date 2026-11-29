@@ -1,0 +1,28 @@
+// Recovered from language-server.exe @ 0x1442de574 len=607
+// Original go pkg: google3/google/corp/host/archboard/v1/shared_go_proto
+syntax = "proto3";
+
+package google.corp.host.archboard.v1;
+
+import "google/corp/host/archboard/v1/taxonomy.proto";
+
+message Identity {
+  enum Status {
+    UNKNOWN = 0;
+    ACTIVE = 1;
+    RETIRED = 2;
+  }
+  string id = 1;
+  string human_display_name = 2;
+  google.corp.host.archboard.v1.Identity.Status status = 3;
+  google.corp.host.archboard.v1.FeatureList features = 4;
+  google.corp.host.archboard.v1.TypeData type_data = 5;
+}
+
+message HardwareIdentifier {
+  oneof type {
+    string mac_address = 1;
+    string gce_id = 2;
+    string ek_cert_fingerprint = 3;
+  }
+}

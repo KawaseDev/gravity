@@ -1,0 +1,132 @@
+// Recovered from language-server.exe @ 0x144403f54 len=5688
+// Original go pkg: google3/learning/deepmind/evergreen/model_access/proto/generation_config_go_proto
+syntax = "proto3";
+
+package deepmind.evergreen.v1;
+
+import "google/ai/generativelanguage/v1main/content.proto";
+import "google/api/inclusion.proto";
+import "google/protobuf/any.proto";
+import "learning/deepmind/evergreen/model_access/proto/content.proto";
+import "learning/deepmind/evergreen/model_access/proto/formatting_options.proto";
+import "learning/genai/beyond/proto/openapi_schema.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+message GenerationConfig {
+  enum SystemInstructionMode {
+    SYSTEM_INSTRUCTION_MODE_UNSPECIFIED = 0;
+    SYSTEM_INSTRUCTION_MODE_APPEND = 1;
+    SYSTEM_INSTRUCTION_MODE_REPLACE = 2;
+  }
+  optional int32 seed = 1;
+  optional google.protobuf.Any model_specific_options = 2;
+  optional deepmind.evergreen.v1.TokenGenerationConfig token_generation = 3;
+  optional bool write_cache = 4;
+  optional bool read_cache = 5;
+  optional deepmind.evergreen.v1.FormattingOptions formatting_options = 6;
+  optional string lora_overlay = 7;
+  optional uint64 rpc_scheduling_hash = 8;
+  optional string accounting_user = 9;
+  optional int32 num_samples = 10;
+  optional bool force_enable_slot_pinning = 11;
+  optional deepmind.evergreen.v1.PostProcessingOptions post_processing_options = 12;
+  optional bool enable_attribution_scoring = 14;
+  optional deepmind.evergreen.v1.GenerationConfig.SystemInstructionMode system_instruction_mode = 13;
+  optional bool disable_all_policy = 15;
+  optional bool uniserve_logging_allowed = 16;
+}
+
+message PostProcessingOptions {
+  optional bool disable_channel_post_processor = 1;
+  optional bool disable_tool_call_post_processor = 2;
+  optional bool disable_thought_channel_filtering = 3;
+}
+
+message PrebuiltVoiceConfig {
+  optional string voice_name = 1;
+}
+
+message ReplicatedVoiceConfig {
+  optional string mime_type = 1;
+  optional bytes voice_sample_audio = 2;
+  optional bytes consent_audio = 3;
+}
+
+message VoiceConfig {
+  oneof voice_config {
+    deepmind.evergreen.v1.PrebuiltVoiceConfig prebuilt_voice_config = 1;
+    deepmind.evergreen.v1.ReplicatedVoiceConfig replicated_voice_config = 2;
+  }
+}
+
+message SpeechConfig {
+  deepmind.evergreen.v1.VoiceConfig voice_config = 1;
+  string language_code = 2;
+}
+
+message TokenGenerationConfig {
+  message StructuredOutputConfig {
+    string response_mimetype = 1;
+    learning.genai.beyond.Schema response_schema = 2;
+  }
+  optional deepmind.evergreen.v1.SamplingConfig sampling = 1;
+  optional int32 length = 2;
+  repeated deepmind.evergreen.v1.ContentChunk early_stopping_suffixes = 3;
+  optional bool return_stopping_suffix = 4;
+  optional string constraint = 5;
+  optional bytes structured_output = 6;
+  repeated google.ai.generativelanguage.v1main.Modality response_modalities = 7;
+  optional deepmind.evergreen.v1.SpeechConfig speech_config = 8;
+}
+
+message SamplingConfig {
+  message Greedy {
+  }
+  message Nucleus {
+    optional float top_p = 1;
+    optional float temperature = 2;
+  }
+  message TopK {
+    optional int32 kval = 1;
+    optional float temperature = 2;
+  }
+  message Beam {
+    optional int32 beam_size = 1;
+  }
+  message Typical {
+    optional float top_p = 1;
+    optional float temperature = 2;
+  }
+  message CombinedTopPTopK {
+    optional float top_p = 1;
+    optional int32 kval = 2;
+    optional float temperature = 3;
+  }
+  message MinP {
+    optional float min_p = 1;
+    optional float temperature = 2;
+  }
+  oneof config {
+    deepmind.evergreen.v1.SamplingConfig.Greedy greedy = 1;
+    deepmind.evergreen.v1.SamplingConfig.Nucleus nucleus = 2;
+    deepmind.evergreen.v1.SamplingConfig.TopK top_k = 3;
+    deepmind.evergreen.v1.SamplingConfig.Beam beam = 4;
+    deepmind.evergreen.v1.SamplingConfig.Typical typical = 5;
+    deepmind.evergreen.v1.SamplingConfig.CombinedTopPTopK combined_top_p_top_k = 6;
+    deepmind.evergreen.v1.SamplingConfig.MinP min_p = 7;
+  }
+}
+
+message HotSwapConfig {
+  string expected_checkpoint_path = 1;
+}
+
+message SupportedOutputModalitiesConfig {
+  enum Modality {
+    MODALITY_UNSPECIFIED = 0;
+    MODALITY_TEXT = 1;
+    MODALITY_IMAGE = 2;
+    MODALITY_AUDIO = 3;
+  }
+  repeated deepmind.evergreen.v1.SupportedOutputModalitiesConfig.Modality modalities = 1;
+}

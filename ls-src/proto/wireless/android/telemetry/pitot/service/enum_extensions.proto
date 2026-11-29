@@ -1,0 +1,7 @@
+// Recovered from language-server.exe @ 0x1442c6f8c len=388
+// Original go pkg: google3/wireless/android/telemetry/pitot/service/enum_extensions_go_proto
+edition = "2023";
+
+package android.telemetry.pitot;
+
+import "net/proto2/proto/descriptor.proto";

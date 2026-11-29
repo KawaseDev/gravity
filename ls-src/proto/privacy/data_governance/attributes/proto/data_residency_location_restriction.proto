@@ -1,0 +1,12 @@
+// Recovered from language-server.exe @ 0x1442cee5b len=454
+// Original go pkg: google3/privacy/data_governance/attributes/proto/data_residency_location_restriction_go_proto
+syntax = "proto3";
+
+package privacy.data_governance.attributes;
+
+import "dataresidency/mapping/data_residency_locations.proto";
+import "google/api/inclusion.proto";
+
+message DataResidencyLocationRestriction {
+  repeated data_residency.mapping.DataResidencyLocationEnum locations = 1;
+}

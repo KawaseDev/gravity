@@ -1,0 +1,12 @@
+// Recovered from language-server.exe @ 0x1442b5d4d len=258
+// Original go pkg: google3/google/protobuf/timestamp_go_proto
+syntax = "proto3";
+
+package google.protobuf;
+
+option go_package = "google.golang.org/protobuf/types/known/timestamppb";
+
+message Timestamp {
+  int64 seconds = 1;
+  int32 nanos = 2;
+}

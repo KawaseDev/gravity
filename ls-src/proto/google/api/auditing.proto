@@ -1,0 +1,21 @@
+// Recovered from language-server.exe @ 0x1442e93a2 len=736
+// Original go pkg: google3/google/api/auditing_go_proto
+syntax = "proto3";
+
+package google.api;
+
+option go_package = "google.golang.org/genproto/googleapis/api/auditing;auditing";
+
+import "google/api/inclusion.proto";
+import "net/proto2/proto/descriptor.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+message Auditing {
+  repeated google.api.AuditingRule rules = 1;
+  map<string, string> labels = 2;
+}
+
+message AuditingRule {
+  string selector = 1;
+  string directive = 2;
+}

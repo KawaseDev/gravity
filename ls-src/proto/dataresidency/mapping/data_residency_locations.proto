@@ -1,0 +1,83 @@
+// Recovered from language-server.exe @ 0x1443aab77 len=3685
+// Original go pkg: google3/dataresidency/mapping/data_residency_locations_go_proto
+syntax = "proto3";
+
+package data_residency.mapping;
+
+import "dataresidency/mapping/cloud/cloud_locations_enum.proto";
+import "dataresidency/mapping/gdm/gdm_locations_enum.proto";
+import "dataresidency/mapping/workspace/workspace_locations_enum.proto";
+import "google/api/inclusion.proto";
+import "privacy/data_governance/attributes/proto/classification.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+enum DataResidencyNamespace {
+  UNDEFINED = 0;
+  TEST = 1;
+  WORKSPACE = 2;
+  CLOUD = 3;
+  GDM = 4;
+}
+
+enum DataResidencyLocationState {
+  STATE_UNDEFINED = 0;
+  STATE_ACTIVE = 1;
+  STATE_DEPRECATED = 2;
+}
+
+message DataResidencyLocationProto {
+  data_residency.mapping.DataResidencyNamespace data_residency_namespace = 1;
+  string location_key = 2;
+}
+
+message DataResidencyLocationOrUnspecifiedProto {
+  message Unspecified {
+  }
+  oneof restriction {
+    data_residency.mapping.DataResidencyLocationOrUnspecifiedProto.Unspecified unspecified = 1;
+    data_residency.mapping.DataResidencyLocationProto location = 2;
+  }
+}
+
+message DataResidencyLocationEnum {
+  oneof enum_value {
+    data_residency.mapping.workspace.WorkspaceDataResidencyLocation workspace_enum = 1;
+    data_residency.mapping.cloud.CloudDataResidencyLocation cloud_enum = 2;
+    data_residency.mapping.gdm.GDMDataResidencyLocation gdm_enum = 3;
+  }
+}
+
+message DataResidencyLocationRestrictionProto {
+  message Unrestricted {
+  }
+  oneof restriction {
+    data_residency.mapping.DataResidencyLocationRestrictionProto.Unrestricted unrestricted = 1;
+    data_residency.mapping.DataResidencyLocationProto restricted_to = 2;
+  }
+}
+
+message DataResidencyLocationEnumRestriction {
+  message Unrestricted {
+  }
+  oneof restriction {
+    data_residency.mapping.DataResidencyLocationEnumRestriction.Unrestricted unrestricted = 1;
+    data_residency.mapping.DataResidencyLocationEnum restricted_to = 2;
+  }
+}
+
+message DataResidencyLocationInfo {
+  repeated string prod_region = 1;
+  data_residency.mapping.DataResidencyLocationEnum location_enum = 2;
+  data_residency.mapping.DataResidencyLocationState state = 3;
+  repeated string cluster = 4;
+}
+
+message DataResidencyLocations {
+  data_residency.mapping.DataResidencyNamespace data_residency_namespace = 1;
+  map<string, data_residency.mapping.DataResidencyLocationInfo> location_info = 2;
+  bool allow_overlapping_locations = 3;
+}
+
+message DataResidencyLocationsBundle {
+  repeated data_residency.mapping.DataResidencyLocations all_data_residency_locations = 1;
+}

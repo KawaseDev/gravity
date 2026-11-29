@@ -1,0 +1,56 @@
+// Recovered from language-server.exe @ 0x14434aaf6 len=2035
+// Original go pkg: google3/google/cloud/audit/policy_violation_info_go_proto
+syntax = "proto3";
+
+package google.cloud.audit;
+
+import "google/api/field_behavior.proto";
+import "google/api/inclusion.proto";
+import "google/api/visibility.proto";
+import "google/protobuf/struct.proto";
+
+message PolicyViolationInfo {
+  google.cloud.audit.OrgPolicyViolationInfo org_policy_violation_info = 1;
+  google.cloud.audit.RabPolicyViolationInfo rab_policy_violation_info = 2;
+  google.cloud.audit.AccessPolicyViolationInfo access_policy_violation_info = 3;
+}
+
+message OrgPolicyViolationInfo {
+  google.protobuf.Struct payload = 1 [deprecated = true];
+  string resource_type = 2;
+  map<string, string> resource_tags = 3;
+  repeated google.cloud.audit.ViolationInfo violation_info = 4;
+}
+
+message ViolationInfo {
+  enum PolicyType {
+    POLICY_TYPE_UNSPECIFIED = 0;
+    BOOLEAN_CONSTRAINT = 1;
+    LIST_CONSTRAINT = 2;
+    CUSTOM_CONSTRAINT = 3;
+  }
+  string constraint = 1;
+  string error_message = 2;
+  string checked_value = 3;
+  google.cloud.audit.ViolationInfo.PolicyType policy_type = 4;
+  google.protobuf.Struct constraint_violation_info = 5;
+}
+
+message RabPolicyViolationInfo {
+  string error_message = 1;
+  repeated string resource_locations = 2;
+}
+
+message AccessPolicyViolationInfo {
+  message AgentTrustInfo {
+    enum AgentTrustCategory {
+      AGENT_TRUST_CATEGORY_UNSPECIFIED = 0;
+      UNKNOWN = 1;
+      LOW = 2;
+      MEDIUM = 3;
+      HIGH = 4;
+    }
+    google.cloud.audit.AccessPolicyViolationInfo.AgentTrustInfo.AgentTrustCategory agent_trust_level = 1;
+  }
+  google.cloud.audit.AccessPolicyViolationInfo.AgentTrustInfo agent_trust_info = 1;
+}

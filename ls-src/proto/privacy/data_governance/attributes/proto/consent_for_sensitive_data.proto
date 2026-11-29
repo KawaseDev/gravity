@@ -1,0 +1,18 @@
+// Recovered from language-server.exe @ 0x1443090c1 len=1070
+// Original go pkg: google3/privacy/data_governance/attributes/proto/consent_for_sensitive_data_go_proto
+syntax = "proto3";
+
+package privacy.data_governance.attributes;
+
+import "google/api/inclusion.proto";
+import "privacy/data_governance/attributes/proto/classification.proto";
+
+message ConsentForSensitiveData {
+  message Data {
+    optional bool policy_test = 1;
+  }
+  message Process {
+    bool cross_use_offered_together = 1;
+    privacy.data_governance.attributes.classification.Category.HasCategory has_post_access_filtering = 2;
+  }
+}

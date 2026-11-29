@@ -1,0 +1,126 @@
+// Recovered from language-server.exe @ 0x1443f2afb len=5201
+// Original go pkg: google3/learning/genai/api/interactions/proto/media_stream_steps_go_proto
+edition = "2023";
+
+package genai;
+
+import "google/api/inclusion.proto";
+import "google/api/visibility.proto";
+import "learning/genai/api/genai_versioning.proto";
+import "learning/genai/api/interactions/proto/content.proto";
+import "learning/genai/api/parsing/genai_json_annotations.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+message MediaStreamStart {
+  oneof event_type {
+    genai.AudioStreamStart audio = 1;
+  }
+}
+
+message AudioStreamStart {
+  string mime_type = 1;
+  string stream_id = 2;
+  reserved "event_type";
+}
+
+message MediaStreamAppend {
+  oneof event_type {
+    genai.AudioStreamAppend audio = 2;
+    genai.VideoStreamAppend video = 3;
+  }
+  reserved 1;
+  reserved "index";
+}
+
+message AudioStreamAppend {
+  bytes data = 1;
+  string stream_id = 2;
+  reserved "event_type";
+}
+
+message MediaStreamEnd {
+  oneof event_type {
+    genai.AudioStreamEnd audio = 1;
+  }
+}
+
+message AudioStreamEnd {
+  string stream_id = 1;
+  reserved "event_type";
+}
+
+message OutputMediaStreamStart {
+  oneof event_type {
+    genai.OutputAudioStreamStart audio = 1;
+  }
+}
+
+message OutputAudioStreamStart {
+  string stream_id = 1;
+  string mime_type = 2;
+  reserved "event_type";
+}
+
+message OutputMediaStreamAppend {
+  oneof event_type {
+    genai.OutputAudioStreamAppend audio = 1;
+  }
+}
+
+message OutputAudioStreamAppend {
+  bytes data = 1;
+  string stream_id = 2;
+  reserved "event_type";
+}
+
+message OutputMediaStreamEnd {
+  oneof event_type {
+    genai.OutputAudioStreamEnd audio = 1;
+  }
+}
+
+message OutputAudioStreamEnd {
+  string stream_id = 1;
+  reserved "event_type";
+}
+
+message TranscriptEventStart {
+  enum Source {
+    SOURCE_UNSPECIFIED = 0;
+    USER = 1;
+    MODEL = 2;
+  }
+  string transcript_id = 1;
+  string stream_id = 2;
+  genai.TranscriptEventStart.Source source = 3;
+  reserved "event_type";
+}
+
+message TranscriptEventDelta {
+  enum TranscriptionType {
+    TRANSCRIPTION_TYPE_UNSPECIFIED = 0;
+    FINAL = 1;
+    INTERIM = 2;
+  }
+  string transcript_id = 1;
+  string text = 2;
+  genai.TranscriptEventDelta.TranscriptionType transcription_type = 3;
+  reserved "event_type";
+}
+
+message TranscriptEventStop {
+  string transcript_id = 1;
+  reserved "event_type";
+}
+
+message VideoStreamAppend {
+  bytes data = 1;
+  string mime_type = 2;
+  string stream_id = 3;
+  genai.MediaResolution resolution = 4;
+  reserved "event_type";
+}
+
+message InputCommitEvent {
+  reserved "event_type";
+}

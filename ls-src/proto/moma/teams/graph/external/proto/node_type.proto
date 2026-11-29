@@ -1,0 +1,16 @@
+// Recovered from language-server.exe @ 0x1442c9abc len=404
+// Original go pkg: google3/moma/teams/graph/external/proto/node_type_go_proto
+syntax = "proto3";
+
+package moma.teams.graph.external;
+
+import "net/proto2/proto/descriptor.proto";
+
+enum TeamGraphNodeType {
+  TYPE_UNKNOWN = 0;
+  TYPE_TEAM = 1;
+  TYPE_PRODUCT = 2;
+  TYPE_SYSTEM = 3;
+  TYPE_COLLECTION = 4;
+  TYPE_ASSET_GROUP = 5;
+}

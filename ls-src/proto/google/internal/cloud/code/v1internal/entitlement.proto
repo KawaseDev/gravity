@@ -1,0 +1,12 @@
+// Recovered from language-server.exe @ 0x1442bffd4 len=321
+// Original go pkg: google3/google/internal/cloud/code/v1internal/entitlement_go_proto
+syntax = "proto3";
+
+package google.internal.cloud.code.v1internal;
+
+import "google/api/field_behavior.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+message Entitlement {
+  string user_tier = 1;
+}

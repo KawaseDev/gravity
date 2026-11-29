@@ -1,0 +1,21 @@
+// Recovered from language-server.exe @ 0x1442d43be len=499
+// Original go pkg: google3/google/corp/host/archboard/v1/whoami_go_proto
+syntax = "proto3";
+
+package google.corp.host.archboard.v1;
+
+import "google/corp/host/archboard/v1/exchange.proto";
+import "google/corp/host/archboard/v1/shared.proto";
+
+message GetRequest {
+  repeated google.corp.host.archboard.v1.HardwareIdentifier identifiers = 1;
+  string arr_id = 2;
+}
+
+message GetResponse {
+  google.corp.host.archboard.v1.ArchboardStar star = 1;
+}
+
+service Whoami {
+  rpc Get(google.corp.host.archboard.v1.GetRequest) returns (google.corp.host.archboard.v1.GetResponse);
+}

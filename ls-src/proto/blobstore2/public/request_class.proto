@@ -1,0 +1,15 @@
+// Recovered from language-server.exe @ 0x1443d1a0d len=4438
+// Original go pkg: google3/blobstore2/public/request_class_go_proto
+syntax = "proto3";
+
+package blobstore2;
+
+import "google/api/inclusion.proto";
+import "logs/proto/logs_annotations/logs_annotations.proto";
+
+enum RequestClass {
+  UNKNOWN_REQUEST_CLASS = 0;
+  LATENCY_SENSITIVE = 1;
+  PRODUCTION_BATCH = 2;
+  BEST_EFFORT = 3;
+}

@@ -1,0 +1,11 @@
+// Recovered from language-server.exe @ 0x1442c1055 len=332
+// Original go pkg: google3/third_party/jetski_prod/actor/proto/actor_resources_go_proto
+edition = "2023";
+
+package agency;
+
+import "google/api/inclusion.proto";
+
+message ActorResources {
+  repeated string resource_paths = 1;
+}

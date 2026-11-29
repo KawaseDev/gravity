@@ -1,0 +1,19 @@
+// Recovered from language-server.exe @ 0x1442cc6a0 len=433
+// Original go pkg: google3/corp/access/uplink/config_go_proto
+edition = "2023";
+
+package uplink;
+
+message Credential {
+  string provider = 1;
+  map<string, string> option = 2;
+}
+
+message UplinkProxyConfig {
+  uint32 port = 1;
+  uint32 reload_secs = 2;
+  bool dev_mode = 3;
+  string policy_path = 4;
+  string acl_path = 5;
+  uplink.Credential credential = 6;
+}

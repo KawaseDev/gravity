@@ -1,0 +1,12 @@
+// Recovered from language-server.exe @ 0x1442c422d len=359
+// Original go pkg: google3/frameworks/client/logging/proto/parameter_go_proto
+edition = "2023";
+
+package frameworks.client.logging.proto;
+
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+message Parameter {
+  uint32 index = 1;
+  string value = 2;
+}

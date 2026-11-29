@@ -1,0 +1,18 @@
+// Recovered from language-server.exe @ 0x1442e882d len=732
+// Original go pkg: google3/wireless/android/play/playlog/proto/client_info/nearby_go_proto
+syntax = "proto2";
+
+package wireless_android_play_playlog;
+
+import "google/api/inclusion.proto";
+import "java/com/google/apps/jspb/jspb_generate_object_format.proto";
+import "logs/proto/logs_annotations/logs_annotations.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+message NearbyClientInfo {
+  enum UsageType {
+    USAGE_UNKNOWN = 0;
+    PHENOTYPE = 1;
+  }
+  optional wireless_android_play_playlog.NearbyClientInfo.UsageType usage_type = 1;
+}

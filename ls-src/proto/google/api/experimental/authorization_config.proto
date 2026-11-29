@@ -1,0 +1,11 @@
+// Recovered from language-server.exe @ 0x1442b3bb5 len=247
+// Original go pkg: google3/google/api/service_config_go_proto
+syntax = "proto3";
+
+package google.api;
+
+import "google/api/inclusion.proto";
+
+message AuthorizationConfig {
+  string provider = 1;
+}

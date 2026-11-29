@@ -1,0 +1,51 @@
+// Recovered from language-server.exe @ 0x14436210e len=2369
+// Original go pkg: google3/google/ai/generativelanguage/v1main_partner_debug_metadata_go_proto
+syntax = "proto3";
+
+package google.ai.generativelanguage.v1main;
+
+import "google/api/field_behavior.proto";
+import "google/api/inclusion.proto";
+import "google/api/migration.proto";
+import "google/api/versioning.proto";
+import "google/api/visibility.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+message RequestTokensChunk {
+  message TextTokens {
+    repeated int32 token_ids = 1;
+  }
+  message ImageTokens {
+    repeated int32 token_ids = 1;
+  }
+  message AudioTokens {
+    repeated int32 token_ids = 1;
+  }
+  oneof modality {
+    google.ai.generativelanguage.v1main.RequestTokensChunk.TextTokens text = 1;
+    google.ai.generativelanguage.v1main.RequestTokensChunk.ImageTokens image = 2;
+    google.ai.generativelanguage.v1main.RequestTokensChunk.AudioTokens audio = 3;
+  }
+}
+
+message ResponseTokensChunk {
+  message TextTokens {
+    repeated int32 token_ids = 1;
+  }
+  message ImageTokens {
+    repeated int32 token_ids = 1;
+  }
+  message AudioTokens {
+    repeated int32 token_ids = 1;
+  }
+  oneof modality {
+    google.ai.generativelanguage.v1main.ResponseTokensChunk.TextTokens text = 1;
+    google.ai.generativelanguage.v1main.ResponseTokensChunk.ImageTokens image = 2;
+    google.ai.generativelanguage.v1main.ResponseTokensChunk.AudioTokens audio = 3;
+  }
+}
+
+message PartnerDebugMetadata {
+  repeated google.ai.generativelanguage.v1main.RequestTokensChunk request_token_chunks = 1;
+  repeated google.ai.generativelanguage.v1main.ResponseTokensChunk response_token_chunks = 2;
+}

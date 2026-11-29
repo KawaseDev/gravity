@@ -1,0 +1,47 @@
+// Recovered from language-server.exe @ 0x14433b097 len=1746
+// Original go pkg: google3/learning/genai/api/interactions/proto/user_steps_go_proto
+edition = "2023";
+
+package genai;
+
+import "google/api/inclusion.proto";
+import "google/api/visibility.proto";
+import "learning/genai/api/genai_versioning.proto";
+import "learning/genai/api/interactions/proto/content.proto";
+import "learning/genai/api/parsing/genai_json_annotations.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+message UserInputContent {
+  oneof type {
+    genai.TextContent text = 10;
+    genai.ImageContent image = 11;
+    genai.AudioContent audio = 12;
+    genai.DocumentContent document = 13;
+    genai.VideoContent video = 14;
+    genai.SlashCommand slash_command = 15;
+  }
+}
+
+message SlashCommand {
+  string name = 1;
+  string instructions = 2;
+  reserved "type";
+}
+
+message LiveUserInputStep {
+  genai.UserInputContent content = 1;
+  reserved "event_type";
+}
+
+message LiveFunctionResultStep {
+  string call_id = 1;
+  string name = 2;
+  bool is_error = 3;
+  bytes signature = 4;
+  oneof result {
+    genai.Struct struct_result = 10;
+    genai.ContentList content_list = 11;
+    string string_result = 12;
+  }
+  reserved "event_type";
+}

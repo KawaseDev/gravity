@@ -1,0 +1,28 @@
+// Recovered from language-server.exe @ 0x1442ee3a8 len=779
+// Original go pkg: google3/devtools/library_club/cltool/zhu/proto_arg_spec_go_proto
+edition = "2023";
+
+package cltool;
+
+import "net/proto2/proto/descriptor.proto";
+
+enum ArgType {
+  ARG_TYPE_UNSPECIFIED = 0;
+  ARG_TYPE_OPTION = 1;
+  ARG_TYPE_POSITIONAL = 2;
+  ARG_TYPE_PROTO_ONLY = 3;
+}
+
+message ProtoArgSpec {
+  cltool.ArgType arg_type = 4;
+  string help = 1;
+  string short_name = 2;
+  cltool.PositionalSpec positional = 3;
+  string default_text = 5;
+}
+
+message PositionalSpec {
+  int32 order = 1 [default = 0];
+  int32 min_args = 2 [default = 1];
+  int32 max_args = 3 [default = 1];
+}

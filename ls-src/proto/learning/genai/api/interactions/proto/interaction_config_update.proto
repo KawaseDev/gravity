@@ -1,0 +1,16 @@
+// Recovered from language-server.exe @ 0x1442e073a len=631
+// Original go pkg: google3/learning/genai/api/interactions/proto/interaction_config_update_go_proto
+edition = "2023";
+
+package genai;
+
+import "google/api/inclusion.proto";
+import "learning/genai/api/genai_versioning.proto";
+import "learning/genai/api/interactions/proto/tools.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+message InteractionConfigUpdate {
+  genai.Tools tools = 1;
+  string system_instruction = 2;
+  reserved "event_type";
+}

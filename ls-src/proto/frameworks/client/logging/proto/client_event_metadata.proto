@@ -1,0 +1,16 @@
+// Recovered from language-server.exe @ 0x1442db72c len=573
+// Original go pkg: google3/frameworks/client/logging/proto/client_event_metadata_go_proto
+edition = "2023";
+
+package frameworks.client.logging.proto;
+
+import "frameworks/client/logging/proto/client_info.proto";
+import "frameworks/client/logging/proto/client_release.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+message ClientEventMetadata {
+  frameworks.client.logging.proto.ClientInfo client_info = 2;
+  frameworks.client.logging.proto.ClientRelease release_type = 6;
+  reserved 1;
+  reserved 3 to 5;
+}

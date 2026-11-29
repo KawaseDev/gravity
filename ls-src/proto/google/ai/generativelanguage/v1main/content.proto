@@ -1,0 +1,879 @@
+// Recovered from language-server.exe @ 0x1447212c9 len=53092
+// Original go pkg: google3/google/ai/generativelanguage/v1main_content_go_proto
+syntax = "proto3";
+
+package google.ai.generativelanguage.v1main;
+
+import public "google/ai/generativelanguage/v1main/execution_mode.proto";
+import public "google/ai/generativelanguage/v1main/resolution.proto";
+import public "google/ai/generativelanguage/v1main/tool_type.proto";
+import "frameworks/debug/sherlog/proto/annotations.proto";
+import "google/ai/generativelanguage/v1main/captions.proto";
+import "google/ai/generativelanguage/v1main/file_options.proto";
+import "google/ai/generativelanguage/v1main/grounding.proto";
+import "google/ai/generativelanguage/v1main/tool_annotations.proto";
+import "google/ai/generativelanguage/v1main/verbalization_options.proto";
+import "google/api/field_behavior.proto";
+import "google/api/inclusion.proto";
+import "google/api/versioning.proto";
+import "google/api/visibility.proto";
+import "google/protobuf/any.proto";
+import "google/protobuf/duration.proto";
+import "google/protobuf/struct.proto";
+import "google/type/interval.proto";
+import "google/type/latlng.proto";
+import "net/proto2/contrib/validator/annotations.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+enum Type {
+  TYPE_UNSPECIFIED = 0;
+  STRING = 1;
+  NUMBER = 2;
+  INTEGER = 3;
+  BOOLEAN = 4;
+  ARRAY = 5;
+  OBJECT = 6;
+  NULL = 7;
+}
+
+enum Modality {
+  MODALITY_UNSPECIFIED = 0;
+  TEXT = 1;
+  IMAGE = 2;
+  VIDEO = 3;
+  AUDIO = 4;
+  DOCUMENT = 5;
+}
+
+enum BilledTool {
+  BILLED_TOOL_UNSPECIFIED = 0;
+  GOOGLE_SEARCH_RETRIEVAL = 1;
+  BROWSING = 2;
+  GOOGLE_IMAGE_SEARCH_RETRIEVAL = 3;
+}
+
+message Content {
+  repeated google.ai.generativelanguage.v1main.Part parts = 1;
+  string role = 2;
+  bool signature_validation_boundary = 3;
+}
+
+message Notification {
+  enum Type {
+    TYPE_UNSPECIFIED = 0;
+    UPCOMING_IMAGE = 1;
+    MUTED_AUDIO = 2;
+  }
+  google.ai.generativelanguage.v1main.Notification.Type type = 1;
+}
+
+message AudioTranscription {
+  message WordInfo {
+    string word = 1;
+    google.protobuf.Duration start_offset = 2;
+    google.protobuf.Duration end_offset = 3;
+  }
+  string text = 1;
+  string speaker_label = 2;
+  repeated google.ai.generativelanguage.v1main.AudioTranscription.WordInfo words = 3;
+  string language_name = 4;
+  string language_code = 5;
+}
+
+message AttributionReference {
+  message AttributionScore {
+    float attribution_score = 1;
+    oneof part_reference {
+      google.ai.generativelanguage.v1main.AttributionReference.InputPartReference input_part_reference = 3;
+      google.ai.generativelanguage.v1main.AttributionReference.OutputPartReference output_part_reference = 4;
+      google.ai.generativelanguage.v1main.AttributionReference.UnknownPartReference unknown_input_part_reference = 5;
+    }
+    reserved 2;
+  }
+  message InputPartReference {
+    string id = 1;
+    int32 text_offset_bytes = 2;
+    int32 text_length_bytes = 3;
+    int32 token_index = 4;
+    string field_path = 5;
+  }
+  message OutputPartReference {
+    string id = 4;
+    int32 text_offset_bytes = 1;
+    int32 text_length_bytes = 2;
+    int32 token_index = 3;
+  }
+  message UnknownPartReference {
+    enum Reason {
+      REASON_UNSPECIFIED = 0;
+      UNRESOLVABLE = 1;
+      CHUNK_NOT_FOUND = 2;
+      PART_SOURCE_MISSING = 3;
+      PART_ID_MISSING = 4;
+    }
+    int32 token_index = 1;
+    google.ai.generativelanguage.v1main.AttributionReference.UnknownPartReference.Reason reason = 2;
+  }
+  repeated google.ai.generativelanguage.v1main.AttributionReference.AttributionScore attribution_scores = 1;
+  int32 output_token_offset_bytes = 3;
+  int32 output_token_length_bytes = 4;
+  string field_path = 5;
+  reserved 2;
+}
+
+message FieldPath {
+  message Step {
+    oneof kind {
+      string field_name = 1;
+      int32 index = 2;
+    }
+  }
+  repeated google.ai.generativelanguage.v1main.FieldPath.Step steps = 1;
+}
+
+message RecitationMetadata {
+  google.ai.generativelanguage.v1main.FieldPath field_path = 1;
+  string recitation_dataset_id = 2;
+}
+
+message TextCompression {
+  enum Scheme {
+    SCHEME_UNSPECIFIED = 0;
+    NONE = 1;
+    SPECTER_X2 = 2;
+    SPECTER_X4 = 3;
+  }
+  google.ai.generativelanguage.v1main.FieldPath field_path = 1;
+  google.ai.generativelanguage.v1main.TextCompression.Scheme scheme = 2;
+}
+
+message Part {
+  enum MediaProcessing {
+    MEDIA_PROCESSING_UNSPECIFIED = 0;
+    STATIC = 1;
+    AGENTIC = 2;
+    AUTO = 3;
+  }
+  bool thought = 11;
+  bool raw_thought = 19;
+  bytes thought_signature = 13;
+  google.protobuf.Struct part_metadata = 8;
+  string recitation_dataset_id = 39 [deprecated = true];
+  google.ai.generativelanguage.v1main.AssetMetadata asset_metadata = 35;
+  google.ai.generativelanguage.v1main.MediaResolution media_resolution = 20;
+  google.ai.generativelanguage.v1main.Part.MediaProcessing media_processing = 40;
+  optional string id = 21;
+  google.ai.generativelanguage.v1main.AudioTranscription audio_transcription = 23;
+  google.ai.generativelanguage.v1main.Captions captions = 38;
+  optional bool enable_attribution_scoring = 28;
+  repeated google.ai.generativelanguage.v1main.AttributionReference attribution_references = 29;
+  google.protobuf.Duration playback_offset = 30;
+  google.ai.generativelanguage.v1main.KvBlockInfo kv_group = 31 [deprecated = true];
+  repeated string prompt_metadata_categories = 32;
+  repeated google.ai.generativelanguage.v1main.GroundingChunk source_annotations = 33;
+  bytes ptoken = 36;
+  google.ai.generativelanguage.v1main.MediaGenerationCacheContext media_generation_cache_context = 41;
+  google.ai.generativelanguage.v1main.SpeechMetadata speech_metadata = 42;
+  google.ai.generativelanguage.v1main.CacheControl cache_control = 43;
+  repeated google.ai.generativelanguage.v1main.RecitationMetadata recitation_metadata = 44;
+  google.ai.generativelanguage.v1main.ImageMetadata image_metadata = 49;
+  repeated google.ai.generativelanguage.v1main.TextCompression text_compressions = 52;
+  oneof data {
+    string text = 2;
+    google.ai.generativelanguage.v1main.Blob inline_data = 3;
+    google.ai.generativelanguage.v1main.FunctionCall function_call = 4;
+    google.ai.generativelanguage.v1main.FunctionResponse function_response = 5;
+    google.ai.generativelanguage.v1main.FileData file_data = 6;
+    google.protobuf.Struct structured_data = 7 [deprecated = true];
+    google.ai.generativelanguage.v1main.ExecutableCode executable_code = 9;
+    google.ai.generativelanguage.v1main.CodeExecutionResult code_execution_result = 10;
+    google.ai.generativelanguage.v1main.PreprocessedInputs preprocess_inputs = 15;
+    google.ai.generativelanguage.v1main.Pivot pivot = 17;
+    google.ai.generativelanguage.v1main.Notification notification = 18;
+    google.ai.generativelanguage.v1main.CacheBlockRef cache_block_ref = 50;
+    google.ai.generativelanguage.v1main.GroundingSupport grounding_support = 24;
+    google.ai.generativelanguage.v1main.FunctionDeclaration function_declaration = 25;
+    google.ai.generativelanguage.v1main.ToolCall tool_call = 26;
+    google.ai.generativelanguage.v1main.ToolResponse tool_response = 27;
+    google.ai.generativelanguage.v1main.DecodedVideo decoded_video = 34;
+    google.ai.generativelanguage.v1main.CompactionData compaction_data = 37;
+    google.ai.generativelanguage.v1main.FunctionRemoval function_removal = 48;
+  }
+  oneof metadata {
+    google.ai.generativelanguage.v1main.VideoMetadata video_metadata = 14;
+    google.ai.generativelanguage.v1main.DocumentMetadata document_metadata = 45;
+    google.ai.generativelanguage.v1main.SpreadsheetMetadata spreadsheet_metadata = 46;
+    google.ai.generativelanguage.v1main.AudioMetadata audio_metadata = 47;
+  }
+  reserved 12;
+  reserved 16;
+  reserved 22;
+  reserved "kv_block_info";
+}
+
+message CacheControl {
+  enum Mode {
+    MODE_UNSPECIFIED = 0;
+    BLOCK = 4;
+  }
+  google.ai.generativelanguage.v1main.CacheControl.Mode mode = 2;
+  bool checkpoint = 1;
+  google.ai.generativelanguage.v1main.CacheBlock cache_block = 3;
+}
+
+message CompactionData {
+  bytes signature = 1;
+}
+
+message AssetMetadata {
+  bool consented = 1;
+  string label = 2;
+  string group = 3;
+}
+
+message MediaGenerationCacheContext {
+  string cache_key = 1;
+}
+
+message SpeechMetadata {
+  string speaker = 1;
+  string style = 2;
+  google.ai.generativelanguage.v1main.Blob prosody_reference_audio = 3;
+  optional float speed = 4;
+}
+
+message ImageMetadata {
+  enum ReferenceType {
+    REFERENCE_TYPE_UNSPECIFIED = 0;
+    BASE_IMAGE = 1;
+    MASK = 2;
+  }
+  google.ai.generativelanguage.v1main.ImageMetadata.ReferenceType reference_type = 1;
+}
+
+message FunctionResponsePart {
+  google.ai.generativelanguage.v1main.Part.MediaProcessing media_processing = 4;
+  google.ai.generativelanguage.v1main.MediaResolution media_resolution = 7;
+  oneof data {
+    google.ai.generativelanguage.v1main.FunctionResponseBlob inline_data = 1;
+    google.ai.generativelanguage.v1main.FunctionResponseFileData file_data = 2;
+    google.ai.generativelanguage.v1main.FunctionResponsePreprocessedInputs function_response_preprocessed_inputs = 5;
+    google.ai.generativelanguage.v1main.FunctionResponseCacheBlockRef cache_block_ref = 12;
+  }
+  oneof metadata {
+    google.ai.generativelanguage.v1main.VideoMetadata video_metadata = 8;
+    google.ai.generativelanguage.v1main.DocumentMetadata document_metadata = 9;
+    google.ai.generativelanguage.v1main.SpreadsheetMetadata spreadsheet_metadata = 10;
+    google.ai.generativelanguage.v1main.AudioMetadata audio_metadata = 11;
+  }
+  reserved 3;
+  reserved 6;
+  reserved "kv_block_info";
+}
+
+message FunctionResponseCacheBlockRef {
+  google.ai.generativelanguage.v1main.CacheBlockRef cache_block_ref = 1;
+  string display_name = 3;
+}
+
+message FunctionCallPart {
+  oneof data {
+    google.ai.generativelanguage.v1main.FunctionCallBlob inline_data = 1;
+    google.ai.generativelanguage.v1main.FunctionCallFileData file_data = 2;
+  }
+}
+
+message Blob {
+  string mime_type = 1;
+  bytes data = 2;
+  bool tool_input_only = 4;
+  google.ai.generativelanguage.v1main.FileOptions file_options = 5;
+  string display_name = 6;
+  reserved 3;
+}
+
+message FunctionResponseBlob {
+  string mime_type = 1;
+  bytes data = 2;
+  string display_name = 3;
+  google.ai.generativelanguage.v1main.FileOptions file_options = 4;
+  google.ai.generativelanguage.v1main.CacheControl cache_control = 6;
+  google.ai.generativelanguage.v1main.FunctionResponseKvGroup kv_group = 5 [deprecated = true];
+}
+
+message FunctionResponseKvGroup {
+  google.ai.generativelanguage.v1main.KvBlockInfo kv_block_info = 1;
+  google.protobuf.Struct metadata_link = 2;
+}
+
+message FunctionResponseKvBlockInfo {
+  google.ai.generativelanguage.v1main.KvBlockInfo kv_block_info = 1;
+  google.protobuf.Struct metadata_link = 2;
+  string display_name = 3;
+}
+
+message FunctionCallBlob {
+  string mime_type = 1;
+  bytes data = 2;
+  string display_name = 3;
+  optional google.ai.generativelanguage.v1main.FileOptions file_options = 4;
+}
+
+message FileData {
+  string mime_type = 1;
+  string file_uri = 2;
+  bool tool_input_only = 4;
+  google.ai.generativelanguage.v1main.FileOptions file_options = 5;
+  string display_name = 6;
+  reserved 3;
+}
+
+message FunctionResponseFileData {
+  string mime_type = 1;
+  string file_uri = 2;
+  string display_name = 3;
+  google.ai.generativelanguage.v1main.FileOptions file_options = 4;
+}
+
+message FunctionCallFileData {
+  string mime_type = 1;
+  string file_uri = 2;
+  string display_name = 3;
+  optional google.ai.generativelanguage.v1main.FileOptions file_options = 4;
+}
+
+message FunctionResponsePreprocessedInputs {
+  google.ai.generativelanguage.v1main.PreprocessedInputs preprocessed_inputs = 1;
+  string display_name = 2;
+  google.ai.generativelanguage.v1main.FunctionResponseKvGroup kv_group = 3;
+  string mime_type = 4;
+}
+
+message VideoMetadata {
+  enum ContentLayer {
+    CONTENT_LAYER_UNSPECIFIED = 0;
+    FRAMES = 1;
+    AUDIO = 2;
+    TRANSCRIPT = 3;
+  }
+  google.protobuf.Duration start_offset = 1;
+  google.protobuf.Duration end_offset = 2;
+  double fps = 3;
+  int32 max_number_of_frames = 6;
+  repeated google.ai.generativelanguage.v1main.VideoMetadata.ContentLayer content_layers = 4;
+  repeated google.ai.generativelanguage.v1main.EditRegion edit_regions = 7;
+}
+
+message EditRegion {
+  enum Track {
+    TRACK_UNSPECIFIED = 0;
+    TRACK_VISUAL = 1;
+    TRACK_AUDIO = 2;
+  }
+  enum FreezeMode {
+    FREEZE_MODE_UNSPECIFIED = 0;
+    FULL_FREEZE = 1;
+  }
+  message Box {
+    int32 x = 1;
+    int32 y = 2;
+    int32 width = 3;
+    int32 height = 4;
+  }
+  google.protobuf.Duration edit_start_offset = 1;
+  google.protobuf.Duration edit_end_offset = 2;
+  google.ai.generativelanguage.v1main.EditRegion.Track track = 3;
+  google.ai.generativelanguage.v1main.EditRegion.FreezeMode freeze_mode = 5;
+  oneof area {
+    google.ai.generativelanguage.v1main.EditRegion.Box box = 4;
+  }
+}
+
+message DocumentMetadata {
+  enum ContentLayer {
+    CONTENT_LAYER_UNSPECIFIED = 0;
+    PAGE_IMAGE = 1;
+    PAGE_TEXT = 2;
+  }
+  optional int32 start_page = 1;
+  optional int32 end_page = 2;
+  repeated google.ai.generativelanguage.v1main.DocumentMetadata.ContentLayer content_layers = 3;
+}
+
+message SpreadsheetMetadata {
+  enum ContentLayer {
+    CONTENT_LAYER_UNSPECIFIED = 0;
+    DATA = 1;
+    FORMULAS = 2;
+    VISUAL = 3;
+  }
+  optional string visible_cells = 1;
+  optional int32 sheet_index = 2;
+  repeated google.ai.generativelanguage.v1main.SpreadsheetMetadata.ContentLayer content_layers = 3;
+}
+
+message AudioMetadata {
+  google.protobuf.Duration start_offset = 1;
+  google.protobuf.Duration end_offset = 2;
+}
+
+message OutputVideoMetadata {
+  optional string mime_type = 1;
+  optional bool has_audio_track = 2;
+}
+
+message VideoFrameSequence {
+  message Frame {
+    bytes data = 1;
+    optional google.protobuf.Duration timestamp = 2;
+  }
+  repeated google.ai.generativelanguage.v1main.VideoFrameSequence.Frame frames = 1;
+  optional string mime_type = 2;
+}
+
+message AudioTrack {
+  bytes data = 1;
+  optional string mime_type = 2;
+}
+
+message ExecutableCode {
+  enum Language {
+    LANGUAGE_UNSPECIFIED = 0;
+    PYTHON = 1;
+    BASH = 2;
+  }
+  string id = 3;
+  google.ai.generativelanguage.v1main.ExecutableCode.Language language = 1;
+  string code = 2;
+}
+
+message CodeExecutionResult {
+  enum Outcome {
+    OUTCOME_UNSPECIFIED = 0;
+    OUTCOME_OK = 1;
+    OUTCOME_FAILED = 2;
+    OUTCOME_DEADLINE_EXCEEDED = 3;
+  }
+  string id = 3;
+  google.ai.generativelanguage.v1main.CodeExecutionResult.Outcome outcome = 1;
+  string output = 2;
+}
+
+message Tool {
+  message ToolGroup {
+    string group_namespace = 1;
+    string description = 2;
+    repeated google.ai.generativelanguage.v1main.FunctionDeclaration function_declarations = 3;
+  }
+  message GoogleSearch {
+    message WebSearch {
+      google.ai.generativelanguage.v1main.ExecutionMode mode = 1;
+    }
+    message ImageSearch {
+      google.ai.generativelanguage.v1main.ExecutionMode mode = 1;
+      string tool_backend_route_identifier = 2;
+    }
+    message VisualSearch {
+      google.ai.generativelanguage.v1main.ExecutionMode mode = 1;
+    }
+    message SearchTypes {
+      google.ai.generativelanguage.v1main.Tool.GoogleSearch.WebSearch web_search = 1;
+      google.ai.generativelanguage.v1main.Tool.GoogleSearch.ImageSearch image_search = 2;
+      google.ai.generativelanguage.v1main.Tool.GoogleSearch.VisualSearch visual_search = 3;
+    }
+    google.ai.generativelanguage.v1main.ExecutionMode mode = 3;
+    google.ai.generativelanguage.v1main.EnhancedContent enhanced_content = 1;
+    google.type.Interval time_range_filter = 2;
+    string tool_backend_route_identifier = 4;
+    google.ai.generativelanguage.v1main.Tool.GoogleSearch.SearchTypes search_types = 6;
+  }
+  message ComputerUse {
+    enum Environment {
+      ENVIRONMENT_UNSPECIFIED = 0;
+      ENVIRONMENT_BROWSER = 1;
+      ENVIRONMENT_MOBILE = 2;
+      ENVIRONMENT_DESKTOP = 3;
+    }
+    enum SafetyPolicy {
+      SAFETY_POLICY_UNSPECIFIED = 0;
+      FINANCIAL_TRANSACTIONS = 1;
+      SENSITIVE_DATA_MODIFICATION = 2;
+      COMMUNICATION_TOOL = 3;
+      ACCOUNT_CREATION = 4;
+      DATA_MODIFICATION = 5;
+      USER_CONSENT_MANAGEMENT = 6;
+      LEGAL_TERMS_AND_AGREEMENTS = 7;
+    }
+    google.ai.generativelanguage.v1main.Tool.ComputerUse.Environment environment = 3;
+    repeated string excluded_predefined_functions = 5;
+    bool enable_prompt_injection_detection = 6;
+    repeated google.ai.generativelanguage.v1main.Tool.ComputerUse.SafetyPolicy disabled_safety_policies = 7;
+    reserved 1;
+    reserved 2;
+    reserved 4;
+  }
+  message McpServer {
+    message StreamableHttpTransport {
+      string uri = 1;
+      map<string, string> headers = 2;
+      google.protobuf.Duration timeout = 3;
+      google.protobuf.Duration sse_read_timeout = 4;
+      bool terminate_on_close = 5;
+    }
+    string name = 1;
+    repeated google.ai.generativelanguage.v1main.AllowedTools allowed_tools = 3;
+    bool defer_loading = 5;
+    string credential = 6;
+    oneof transport {
+      google.ai.generativelanguage.v1main.Tool.McpServer.StreamableHttpTransport streamable_http_transport = 2;
+    }
+  }
+  repeated google.ai.generativelanguage.v1main.FunctionDeclaration function_declarations = 1;
+  optional google.ai.generativelanguage.v1main.Tool.ToolGroup tool_group = 14;
+  google.ai.generativelanguage.v1main.GoogleSearchRetrieval google_search_retrieval = 2;
+  google.ai.generativelanguage.v1main.CodeExecution code_execution = 3;
+  google.ai.generativelanguage.v1main.Tool.GoogleSearch google_search = 4;
+  google.ai.generativelanguage.v1main.Tool.ComputerUse computer_use = 6;
+  google.ai.generativelanguage.v1main.UrlContext url_context = 8;
+  google.ai.generativelanguage.v1main.FileSearch file_search = 9;
+  repeated google.ai.generativelanguage.v1main.Tool.McpServer mcp_servers = 10;
+  google.ai.generativelanguage.v1main.GoogleMaps google_maps = 11;
+  google.ai.generativelanguage.v1main.ImageSearch image_search = 13 [deprecated = true];
+  google.ai.generativelanguage.v1main.Bash bash = 12;
+  google.ai.generativelanguage.v1main.VideoUnderstanding video_understanding = 15;
+  google.ai.generativelanguage.v1main.ToolSearch tool_search = 16;
+  google.ai.generativelanguage.v1main.FrameLoading frame_loading = 17;
+  reserved 5;
+  reserved 7;
+}
+
+message ImageSearch {
+  google.ai.generativelanguage.v1main.ExecutionMode mode = 1;
+}
+
+message Bash {
+}
+
+message VideoUnderstanding {
+  google.ai.generativelanguage.v1main.ExecutionMode mode = 1;
+}
+
+message ToolSearch {
+  string name = 1;
+  string description = 2;
+  optional google.ai.generativelanguage.v1main.Schema parameters = 3;
+  google.ai.generativelanguage.v1main.ExecutionMode execution = 4;
+}
+
+message FrameLoading {
+  google.ai.generativelanguage.v1main.ExecutionMode mode = 1;
+}
+
+message GoogleMaps {
+  bool enable_widget = 1;
+  string tool_backend_route_identifier = 2;
+  bool subtool_enabled = 3;
+  bool search_along_route_enabled = 4;
+  bool migration_review_guardrail_enabled = 5 [deprecated = true];
+}
+
+message AllowedTools {
+  repeated string tools = 1;
+  reserved 2;
+}
+
+message UrlContext {
+  google.ai.generativelanguage.v1main.ExecutionMode mode = 1;
+  google.ai.generativelanguage.v1main.FetchOptions fetch_options = 2;
+  string tool_backend_route_identifier = 3;
+}
+
+message FetchOptions {
+  enum FetchMode {
+    FETCH_MODE_UNSPECIFIED = 0;
+    FETCH_MODE_INDEX_FIRST = 1;
+    FETCH_MODE_LIVE_FIRST = 2;
+    FETCH_MODE_LIVE_ONLY = 3;
+  }
+  google.ai.generativelanguage.v1main.FetchOptions.FetchMode fetch_mode = 1;
+}
+
+message FileSearch {
+  repeated string file_search_store_names = 4;
+  repeated string file_ids = 5;
+  optional int32 top_k = 6;
+  string metadata_filter = 7;
+  string tool_backend_route_identifier = 8;
+  reserved 1;
+  reserved 2;
+  reserved 3;
+}
+
+message GoogleSearchRetrieval {
+  google.ai.generativelanguage.v1main.DynamicRetrievalConfig dynamic_retrieval_config = 1;
+}
+
+message EnhancedContent {
+  reserved 1;
+}
+
+message DynamicRetrievalConfig {
+  enum Mode {
+    MODE_UNSPECIFIED = 0;
+    MODE_DYNAMIC = 1;
+  }
+  google.ai.generativelanguage.v1main.DynamicRetrievalConfig.Mode mode = 1;
+  optional float dynamic_threshold = 2;
+}
+
+message CodeExecution {
+  repeated google.ai.generativelanguage.v1main.ExecutableCode.Language languages = 1;
+  google.ai.generativelanguage.v1main.ExecutionMode mode = 2;
+  string tool_backend_route_identifier = 3;
+}
+
+message ToolConfig {
+  google.ai.generativelanguage.v1main.FunctionCallingConfig function_calling_config = 1;
+  google.ai.generativelanguage.v1main.RetrievalConfig retrieval_config = 2;
+  bool include_server_side_tool_invocations = 3;
+  bool skip_tool_context_encryption = 4;
+  google.protobuf.Any execute_tool_auxiliary_inputs = 14;
+}
+
+message RetrievalConfig {
+  google.type.LatLng lat_lng = 1;
+  string language_code = 2;
+  optional string time_zone = 3;
+}
+
+message FunctionCallingConfig {
+  enum Mode {
+    MODE_UNSPECIFIED = 0;
+    AUTO = 1;
+    ANY = 2;
+    NONE = 3;
+    VALIDATED = 4;
+  }
+  google.ai.generativelanguage.v1main.FunctionCallingConfig.Mode mode = 1;
+  repeated string allowed_function_names = 2;
+  bool all_function_declarations_allowed = 5;
+  bool stream_function_call_arguments = 4;
+}
+
+message FunctionDeclaration {
+  enum Behavior {
+    UNSPECIFIED = 0;
+    BLOCKING = 1;
+    NON_BLOCKING = 2;
+  }
+  enum InterimResponse {
+    INTERIM_RESPONSE_UNSPECIFIED = 0;
+    AUTO = 1;
+    ENABLED = 2;
+    DISABLED = 3;
+  }
+  string name = 1;
+  string description = 2;
+  optional google.ai.generativelanguage.v1main.Schema parameters = 3;
+  optional google.protobuf.Value parameters_json_schema = 6;
+  optional google.ai.generativelanguage.v1main.Schema response = 4;
+  optional google.protobuf.Value response_json_schema = 7;
+  google.ai.generativelanguage.v1main.FunctionDeclaration.Behavior behavior = 5;
+  string tool_backend_route_identifier = 8;
+  repeated string prompt_metadata_categories = 10;
+  bool defer_loading = 11;
+  google.ai.generativelanguage.v1main.ToolAnnotations tool_annotations = 12;
+  string short_description = 13;
+  google.ai.generativelanguage.v1main.SecurityAnnotations security_annotations = 14;
+  google.ai.generativelanguage.v1main.FunctionDeclaration.InterimResponse interim_response = 15;
+}
+
+message FunctionRemoval {
+  oneof target {
+    string name = 1;
+    bool all = 2;
+  }
+}
+
+message ToolCall {
+  string id = 3;
+  string tool_name = 4;
+  google.ai.generativelanguage.v1main.ToolType tool_type = 1;
+  google.protobuf.Struct args = 2;
+}
+
+message ToolResponse {
+  string id = 3;
+  google.ai.generativelanguage.v1main.ToolType tool_type = 1;
+  google.protobuf.Struct response = 2;
+  repeated google.ai.generativelanguage.v1main.FunctionResponsePart parts = 4;
+}
+
+message FunctionCall {
+  string id = 3;
+  string name = 1;
+  optional google.protobuf.Struct args = 2;
+  map<string, google.protobuf.Any> additional_arguments = 4;
+  repeated google.ai.generativelanguage.v1main.PartialArg partial_args = 5;
+  bool will_continue = 6;
+  google.ai.generativelanguage.v1main.ToolType type = 7;
+  repeated string prompt_metadata_categories = 10;
+  repeated google.ai.generativelanguage.v1main.FunctionCallPart parts = 11;
+}
+
+message PartialArg {
+  string json_path = 1;
+  bool will_continue = 6;
+  oneof delta {
+    google.protobuf.NullValue null_value = 2;
+    double number_value = 3;
+    string string_value = 4;
+    bool bool_value = 5;
+  }
+}
+
+message FunctionResponse {
+  enum Scheduling {
+    SCHEDULING_UNSPECIFIED = 0;
+    SILENT = 1;
+    WHEN_IDLE = 2;
+    INTERRUPT = 3;
+  }
+  enum ExecutionOrigin {
+    EXECUTION_ORIGIN_UNSPECIFIED = 0;
+    SERVER_SIDE = 1;
+    CLIENT_SIDE = 2;
+  }
+  string id = 3;
+  string name = 1;
+  google.protobuf.Struct response = 2;
+  google.protobuf.Any tool_results = 9;
+  repeated google.ai.generativelanguage.v1main.FunctionResponsePart parts = 8;
+  bool will_continue = 4;
+  optional google.ai.generativelanguage.v1main.FunctionResponse.Scheduling scheduling = 5;
+  repeated string prompt_metadata_categories = 10;
+  google.ai.generativelanguage.v1main.FunctionResponse.ExecutionOrigin execution_origin = 11;
+  reserved 6;
+  reserved 7;
+}
+
+message Schema {
+  google.ai.generativelanguage.v1main.Type type = 1;
+  string format = 2;
+  string title = 24;
+  string description = 3;
+  bool nullable = 4;
+  repeated string enum = 5;
+  optional google.ai.generativelanguage.v1main.Schema items = 6;
+  int64 max_items = 21;
+  int64 min_items = 22;
+  map<string, google.ai.generativelanguage.v1main.Schema> properties = 7;
+  repeated string required = 8;
+  int64 min_properties = 9;
+  int64 max_properties = 10;
+  optional double minimum = 11;
+  optional double maximum = 12;
+  int64 min_length = 13;
+  int64 max_length = 14;
+  string pattern = 15;
+  google.protobuf.Value example = 16;
+  repeated google.ai.generativelanguage.v1main.Schema one_of = 17;
+  repeated google.ai.generativelanguage.v1main.Schema any_of = 18;
+  repeated google.ai.generativelanguage.v1main.Schema all_of = 19;
+  google.ai.generativelanguage.v1main.Schema not = 20;
+  repeated string property_ordering = 23;
+  google.protobuf.Value default = 25;
+}
+
+message GroundingPassage {
+  string id = 1;
+  google.ai.generativelanguage.v1main.Content content = 2;
+}
+
+message GroundingPassages {
+  repeated google.ai.generativelanguage.v1main.GroundingPassage passages = 1;
+}
+
+message ModalityTokenCount {
+  google.ai.generativelanguage.v1main.Modality modality = 1;
+  int32 token_count = 2;
+}
+
+message ModalityMetadata {
+  message ModalityVideoMetadata {
+    google.protobuf.Duration duration = 1;
+    double fps = 2;
+    bool has_audio = 3;
+    google.ai.generativelanguage.v1main.ModalityMetadata.ModalityAudioMetadata audio_metadata = 4;
+    optional int32 width_px = 5;
+    optional int32 height_px = 6;
+  }
+  message ModalityAudioMetadata {
+    google.protobuf.Duration duration = 1;
+  }
+  message ModalityDocumentMetadata {
+    int32 page_count = 1;
+    int32 image_count = 2;
+    optional int32 token_count = 3;
+  }
+  oneof metadata {
+    google.ai.generativelanguage.v1main.ModalityMetadata.ModalityVideoMetadata video_metadata = 1;
+    google.ai.generativelanguage.v1main.ModalityMetadata.ModalityAudioMetadata audio_metadata = 2;
+    google.ai.generativelanguage.v1main.ModalityMetadata.ModalityDocumentMetadata document_metadata = 3;
+  }
+}
+
+message PreprocessedInput {
+  string mime_type = 3;
+  google.ai.generativelanguage.v1main.VerbalizationOptions verbalization_options = 4;
+  google.ai.generativelanguage.v1main.ModalityMetadata modality_metadata = 5;
+  google.ai.generativelanguage.v1main.ModalityTokenCount token_count = 6;
+  oneof preprocessed_data {
+    bytes data = 1;
+    string guri = 2;
+  }
+}
+
+message PreprocessedInputs {
+  repeated google.ai.generativelanguage.v1main.PreprocessedInput inputs = 1;
+  string display_name = 2;
+}
+
+message Pivot {
+  enum PivotDecision {
+    PIVOT_DECISION_UNSPECIFIED = 0;
+    FULL_REWRITE = 1;
+    PUNT = 2;
+    SOFT_PUNT = 3;
+  }
+  google.ai.generativelanguage.v1main.Pivot.PivotDecision decision = 1;
+}
+
+message CacheBlock {
+  string id = 1;
+  bytes internal_state = 2;
+  google.protobuf.Struct metadata = 3;
+  bool continued = 5;
+  google.protobuf.Struct metadata_link = 6;
+}
+
+message CacheBlockRef {
+  string id = 1;
+  bytes internal_state = 2;
+  google.protobuf.Struct metadata_link = 4;
+}
+
+message KvBlockInfo {
+  string mdb_user_owner = 3;
+  string document_id = 2;
+  bytes kv_block_id = 1;
+  google.protobuf.Struct metadata = 6;
+  google.protobuf.Struct metadata_link = 7;
+  bool continued = 4;
+}
+
+message DecodedVideo {
+  google.ai.generativelanguage.v1main.VideoFrameSequence video_frame_sequence = 1;
+  google.ai.generativelanguage.v1main.AudioTrack audio = 2;
+  string display_name = 3;
+}

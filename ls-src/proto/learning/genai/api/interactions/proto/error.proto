@@ -1,0 +1,19 @@
+// Recovered from language-server.exe @ 0x1442cdcd6 len=443
+// Original go pkg: google3/learning/genai/api/interactions/proto/error_go_proto
+edition = "2023";
+
+package genai;
+
+import "google/api/inclusion.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+message Error {
+  string code = 4;
+  string message = 2;
+  reserved 1;
+  reserved 3;
+}
+
+message ErrorWrapper {
+  genai.Error error = 1;
+}

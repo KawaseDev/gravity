@@ -1,0 +1,17 @@
+// Recovered from language-server.exe @ 0x1442eb6b0 len=761
+// Original go pkg: google3/security/context/proto/policy/axt_level_go_proto
+syntax = "proto2";
+
+package rpcsp;
+
+import "google/api/inclusion.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+message AXTLadder {
+  enum Level {
+    AXT_LEVEL_UNSPECIFIED = 0;
+    AXT_L1 = 100;
+    AXT_L2 = 200;
+    AXT_L3 = 300;
+  }
+}

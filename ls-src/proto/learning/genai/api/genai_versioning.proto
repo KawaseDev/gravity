@@ -1,0 +1,45 @@
+// Recovered from language-server.exe @ 0x1443d3ce7 len=4509
+// Original go pkg: google3/learning/genai/api/genai_versioning_go_proto
+edition = "2023";
+
+package gaos.api;
+
+import "google/api/http.proto";
+import "google/api/policy.proto";
+import "google/api/resource.proto";
+import "net/proto2/proto/descriptor.proto";
+
+message VersioningMap {
+  map<string, string> restriction = 1;
+}
+
+message VisibilityMap {
+  map<string, string> restriction = 1;
+}
+
+message HttpRuleMap {
+  map<string, google.api.HttpRule> platform_https = 1;
+}
+
+message MethodPolicyMap {
+  map<string, google.api.MethodPolicy> platform_policies = 1;
+}
+
+message ResourceReferenceMap {
+  map<string, google.api.ResourceReference> platform_resource_references = 1;
+}
+
+message ResourceDescriptorMap {
+  map<string, google.api.ResourceDescriptor> platform_resources = 1;
+}
+
+message ResponseMapping {
+  string media_type = 1;
+  string schema_name = 2;
+  repeated gaos.api.VendorExtension vendor_extensions = 3;
+}
+
+message VendorExtension {
+  string key = 1;
+  string value = 2;
+}

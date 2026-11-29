@@ -1,0 +1,12 @@
+// Recovered from language-server.exe @ 0x1442d870c len=545
+// Original go pkg: google3/logs/proto/wireless/performance/mobile/desktop/extension_metric_go_proto
+edition = "2023";
+
+package logs.proto.wireless.performance.mobile.desktop;
+
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+message MetricExtension {
+  extensions 1 to 1;
+  extensions 2 to 2;
+}

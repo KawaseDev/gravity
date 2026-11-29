@@ -1,0 +1,11 @@
+// Recovered from language-server.exe @ 0x1442babab len=288
+// Original go pkg: google3/google/protobuf/field_mask_go_proto
+syntax = "proto3";
+
+package google.protobuf;
+
+option go_package = "google.golang.org/protobuf/types/known/fieldmaskpb";
+
+message FieldMask {
+  repeated string paths = 1;
+}

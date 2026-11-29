@@ -1,0 +1,45 @@
+appId: com.google.antigravity
+productName: Antigravity
+copyright: Copyright © Google
+directories:
+  output: dist-release
+  app: electron
+files:
+  - dist/**/*
+  - package.json
+  - icon.ico
+  - icon.png
+  - trayTemplate.png
+  - trayTemplate@2x.png
+  - node_modules/**/*
+asar: true
+asarUnpack:
+  - node_modules/chrome-devtools-mcp/**
+extraResources:
+  - from: ls-src/bin/language-server-restored.exe
+    to: bin/language_server.exe
+  - from: app/dist
+    to: web
+protocols:
+  - name: Antigravity
+    schemes:
+      - antigravity
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: dir
+      arch:
+        - x64
+  icon: electron/icon.ico
+  executableName: Antigravity
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Antigravity
+  uninstallDisplayName: Antigravity
+  artifactName: Antigravity-Setup-${version}-${arch}.${ext}

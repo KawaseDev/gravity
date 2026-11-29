@@ -1,0 +1,7 @@
+// Recovered from language-server.exe @ 0x1442b4475 len=251
+// Original go pkg: google3/net/proto2/go/annotation/go_annotation_go_proto
+syntax = "proto2";
+
+package go_annotation;
+
+import "net/proto2/proto/descriptor.proto";

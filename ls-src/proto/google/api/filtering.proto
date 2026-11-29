@@ -1,0 +1,27 @@
+// Recovered from language-server.exe @ 0x1442e13a7 len=645
+// Original go pkg: google3/google/api/service_config_go_proto
+syntax = "proto3";
+
+package google.api;
+
+option go_package = "google.golang.org/genproto/googleapis/api/serviceconfig;serviceconfig";
+
+import "google/api/inclusion.proto";
+import "google/api/visibility.proto";
+
+enum FilterType {
+  UNKNOWN_FIELD_FILTER = 0;
+  UNKNOWN_JSON_FILTER = 3;
+  VISIBILITY_FILTER = 1;
+  STUBBY_VISIBILITY_FILTER = 2 [deprecated = true];
+  API_VERSION_FILTER = 4;
+}
+
+message Filtering {
+  repeated google.api.FilterRule rules = 1;
+}
+
+message FilterRule {
+  string selector = 1;
+  repeated google.api.FilterType skip_filters = 2;
+}

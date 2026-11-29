@@ -1,0 +1,24 @@
+// Recovered from language-server.exe @ 0x1442dc95f len=590
+// Original go pkg: google3/learning/genai/beyond/files/proto/file_go_proto
+edition = "2023";
+
+package beyond.files;
+
+import "learning/genai/beyond/files/proto/extended_file_metadata.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+message File {
+  string guri = 1;
+  bytes data = 2;
+  beyond.files.FileMetadata metadata = 5;
+  reserved 3;
+  reserved 4;
+}
+
+message FileMetadata {
+  string name = 1;
+  string mime_type = 2;
+  string source_guri = 5;
+  beyond.files.ExtendedFileMetadata extended_metadata = 3;
+  reserved 4;
+}

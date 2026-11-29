@@ -1,0 +1,15 @@
+// Recovered from language-server.exe @ 0x1442c8672 len=394
+// Original go pkg: google3/google/api/indexed_resource_go_proto
+syntax = "proto3";
+
+package google.api;
+
+option go_package = "google.golang.org/genproto/googleapis/api/serviceconfig;serviceconfig";
+
+import "google/api/inclusion.proto";
+import "google/api/visibility.proto";
+
+message IndexedResource {
+  string resource_type = 1;
+  repeated string permissions = 2;
+}

@@ -1,0 +1,7 @@
+// Recovered from language-server.exe @ 0x1442d308a len=486
+// Original go pkg: google3/third_party/dart/rpc_client/annotation_go_proto
+syntax = "proto2";
+
+package third_party.dart.rpc_client;
+
+import "net/proto2/proto/descriptor.proto";

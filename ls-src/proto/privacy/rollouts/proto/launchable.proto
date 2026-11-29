@@ -1,0 +1,19 @@
+// Recovered from language-server.exe @ 0x1442d0ee5 len=470
+// Original go pkg: google3/privacy/rollouts/proto/launchable_go_proto
+edition = "2023";
+
+package privacy.rollouts;
+
+import "google/api/inclusion.proto";
+import "privacy/ptoken/public/proto/policies/policy_id.proto";
+
+message Launchable {
+  enum Enum {
+    UNSPECIFIED = 0;
+    UNIT_TEST_LAUNCHABLE = 1;
+  }
+  oneof type {
+    ptoken.PolicyId.Enum policy_id = 1;
+    privacy.rollouts.Launchable.Enum launchable = 2;
+  }
+}

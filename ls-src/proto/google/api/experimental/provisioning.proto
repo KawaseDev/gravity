@@ -1,0 +1,13 @@
+// Recovered from language-server.exe @ 0x1442be115 len=308
+// Original go pkg: google3/google/api/service_config_go_proto
+syntax = "proto3";
+
+package google.api;
+
+import "google/api/inclusion.proto";
+import "google/protobuf/struct.proto";
+
+message Provisioning {
+  string provider = 1;
+  google.protobuf.Struct settings = 2;
+}

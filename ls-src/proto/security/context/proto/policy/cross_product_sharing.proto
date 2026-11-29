@@ -1,0 +1,15 @@
+// Recovered from language-server.exe @ 0x1442fa9b3 len=937
+// Original go pkg: google3/security/context/proto/policy/cross_product_sharing_go_proto
+syntax = "proto2";
+
+package cross_product_sharing;
+
+import "google/api/inclusion.proto";
+import "security/context/proto/policy/usage_restriction.proto";
+
+message EnableGcpOriginCheck {
+  repeated int32 allowed_non_gcp_product_ids = 1;
+}
+
+message DenyP18eHealthDataCheck {
+}

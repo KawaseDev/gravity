@@ -1,0 +1,77 @@
+// Recovered from language-server.exe @ 0x14439362a len=3211
+// Original go pkg: google3/google/api/metric_go_proto
+syntax = "proto3";
+
+package google.api;
+
+option go_package = "google.golang.org/genproto/googleapis/api/metric;metric";
+
+import "google/api/inclusion.proto";
+import "google/api/label.proto";
+import "google/api/launch_stage.proto";
+import "google/api/monitoring_migration.proto";
+import "google/api/policy.proto";
+import "google/api/visibility.proto";
+import "google/protobuf/duration.proto";
+import "logs/proto/logs_annotations/logs_annotations.proto";
+
+message MetricDescriptor {
+  enum MetricKind {
+    METRIC_KIND_UNSPECIFIED = 0;
+    GAUGE = 1;
+    DELTA = 2;
+    CUMULATIVE = 3;
+  }
+  enum ValueType {
+    VALUE_TYPE_UNSPECIFIED = 0;
+    BOOL = 1;
+    INT64 = 2;
+    DOUBLE = 3;
+    STRING = 4;
+    DISTRIBUTION = 5;
+    MONEY = 6;
+  }
+  message MetricDescriptorMetadata {
+    enum TimeSeriesResourceHierarchyLevel {
+      TIME_SERIES_RESOURCE_HIERARCHY_LEVEL_UNSPECIFIED = 0;
+      PROJECT = 1;
+      ORGANIZATION = 2;
+      FOLDER = 3;
+    }
+    enum MetricTier {
+      METRIC_TIER_UNSPECIFIED = 0;
+      INFORMATIONAL = 1;
+      STANDARD = 2;
+    }
+    google.api.LaunchStage launch_stage = 1 [deprecated = true];
+    google.protobuf.Duration sample_period = 2;
+    google.protobuf.Duration ingest_delay = 3;
+    repeated google.api.MetricDescriptor.MetricDescriptorMetadata.TimeSeriesResourceHierarchyLevel time_series_resource_hierarchy_level = 4;
+    google.api.MetricDescriptor.MetricDescriptorMetadata.MetricTier metric_tier = 5;
+  }
+  string name = 1;
+  string type = 8;
+  repeated google.api.LabelDescriptor labels = 2;
+  google.api.MetricDescriptor.MetricKind metric_kind = 3;
+  google.api.MetricDescriptor.ValueType value_type = 4;
+  string unit = 5;
+  string description = 6;
+  string display_name = 7;
+  string visibility_restriction = 9;
+  google.api.MetricDescriptor.MetricDescriptorMetadata metadata = 10;
+  google.api.MonitoringMigration monitoring_migration = 11;
+  google.api.LaunchStage launch_stage = 12;
+  repeated string monitored_resource_types = 13;
+}
+
+message Metric {
+  string type = 3;
+  map<string, string> labels = 2;
+}
+
+message AreaUnderCurveParams {
+  string snapshot_metric = 1;
+  string change_metric = 2;
+  string generated_metric = 3;
+  repeated string aggregation_labels = 4;
+}

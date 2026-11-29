@@ -1,0 +1,17 @@
+// Recovered from language-server.exe @ 0x1442d82d7 len=537
+// Original go pkg: google3/storage/datapol/annotations/mapping/type_sensitivity_mappings_go_proto
+edition = "2023";
+
+package datapol.mapping;
+
+import "storage/datapol/annotations/mapping/sensitivity_levels.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+message SemanticTypeSensitivity {
+  datapol.SemanticType semantic_type = 1;
+  datapol.mapping.Sensitivity sensitivity = 2;
+}
+
+message SemanticTypeSensitivityList {
+  repeated datapol.mapping.SemanticTypeSensitivity type_sensitivities = 1;
+}

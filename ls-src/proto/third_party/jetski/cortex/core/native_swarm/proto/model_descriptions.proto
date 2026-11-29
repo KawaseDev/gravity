@@ -1,0 +1,20 @@
+// Recovered from language-server.exe @ 0x1442d93ea len=556
+// Original go pkg: google3/third_party/jetski/cortex/core/native_swarm/proto/model_descriptions_go_proto
+syntax = "proto3";
+
+package exa.cortex.native_swarm;
+
+message ModelDescriptions {
+  repeated exa.cortex.native_swarm.ModelDescription models = 1;
+  map<string, exa.cortex.native_swarm.QuotaBucketDescription> quota_buckets = 2;
+}
+
+message ModelDescription {
+  string name = 1;
+  string quota_bucket = 2;
+  string notes = 3;
+}
+
+message QuotaBucketDescription {
+  string notes = 1;
+}

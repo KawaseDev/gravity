@@ -1,0 +1,14 @@
+// Recovered from language-server.exe @ 0x1442b6a78 len=261
+// Original go pkg: google3/google/api/api_rules_go_proto
+syntax = "proto3";
+
+package google.api;
+
+option go_package = "google.golang.org/genproto/googleapis/api/apirules;apirules";
+
+import "google/api/inclusion.proto";
+
+message ApiRules {
+  string selector = 1;
+  bool excluded = 2;
+}

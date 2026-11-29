@@ -1,0 +1,36 @@
+// Recovered from language-server.exe @ 0x144324443 len=1409
+// Original go pkg: google3/google/api/service_config_go_proto
+syntax = "proto3";
+
+package google.api;
+
+option go_package = "google.golang.org/genproto/googleapis/api/serviceconfig;serviceconfig";
+
+import "google/api/inclusion.proto";
+import "google/api/visibility.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+message SupportedLocation {
+  message LocationGroup {
+    string group_id = 1;
+    string locations = 2;
+  }
+  message LocationProperties {
+    string location_id = 1;
+    string display_name = 2;
+    map<string, string> labels = 3;
+    bool for_testing = 4;
+  }
+  message LocationPolicy {
+    repeated google.api.SupportedLocation.LocationProperties location_properties = 1;
+  }
+  string location_id = 1;
+  string regions = 5;
+  string zones = 6;
+  string geos = 9;
+  repeated google.api.SupportedLocation.LocationGroup groups = 7;
+  google.api.SupportedLocation.LocationPolicy location_policy_override = 8;
+  reserved 2;
+  reserved 3;
+  reserved 4;
+}

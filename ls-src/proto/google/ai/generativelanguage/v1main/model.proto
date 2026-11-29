@@ -1,0 +1,41 @@
+// Recovered from language-server.exe @ 0x14433f5ef len=1827
+// Original go pkg: google3/google/ai/generativelanguage/v1main_model_go_proto
+syntax = "proto3";
+
+package google.ai.generativelanguage.v1main;
+
+import "google/api/field_behavior.proto";
+import "google/api/inclusion.proto";
+import "google/api/resource.proto";
+import "google/api/visibility.proto";
+import "learning/deepmind/evergreen/model_access/proto/system_info.proto";
+import "net/proto2/contrib/validator/annotations.proto";
+
+enum ModelStage {
+  MODEL_STAGE_UNSPECIFIED = 0;
+  UNSTABLE_EXPERIMENTAL = 1 [deprecated = true];
+  EXPERIMENTAL = 2;
+  PREVIEW = 3;
+  STABLE = 4;
+  LEGACY = 5;
+  DEPRECATED = 6 [deprecated = true];
+  RETIRED = 7;
+}
+
+message Model {
+  string name = 1;
+  string base_model_id = 2;
+  string version = 3;
+  string display_name = 4;
+  string description = 5;
+  int32 input_token_limit = 6;
+  int32 output_token_limit = 7;
+  repeated string supported_generation_methods = 8;
+  optional google.ai.generativelanguage.v1main.ModelStage model_stage = 12;
+  optional float temperature = 9;
+  optional float max_temperature = 13;
+  optional float top_p = 10;
+  optional int32 top_k = 11;
+  optional deepmind.evergreen.v1.SystemInfo system_info = 14;
+  bool thinking = 15;
+}

@@ -1,0 +1,14 @@
+// Recovered from language-server.exe @ 0x1442c7ec9 len=392
+// Original go pkg: google3/google/api/inclusion_go_proto
+syntax = "proto3";
+
+package google.api;
+
+option go_package = "google.golang.org/genproto/googleapis/api/inclusion;inclusion";
+
+import "google/api/visibility.proto";
+import "net/proto2/proto/descriptor.proto";
+
+message ApiInclusion {
+  repeated string scopes = 1;
+}

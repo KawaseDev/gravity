@@ -1,0 +1,16 @@
+// Recovered from language-server.exe @ 0x1442e773c len=718
+// Original go pkg: google3/storage/googlesql/public/proto/type_annotation_go_proto
+syntax = "proto2";
+
+package googlesql;
+
+import "net/proto2/proto/descriptor.proto";
+
+enum TableType {
+  DEFAULT_TABLE_TYPE = 0;
+  SQL_TABLE = 1;
+  VALUE_TABLE = 2;
+}
+
+message WireFormatAnnotationEmptyMessage {
+}

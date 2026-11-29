@@ -1,0 +1,9 @@
+// Recovered from language-server.exe @ 0x144295962 len=129
+// Original go pkg: google3/learning/genai/skills/proto/skill_custom_extensions_go_proto
+edition = "2023";
+
+package genai.skills;
+
+message SkillCustomExtensions {
+  extensions 1000 to max;
+}

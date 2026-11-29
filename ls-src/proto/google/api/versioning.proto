@@ -1,0 +1,21 @@
+// Recovered from language-server.exe @ 0x14431341d len=1192
+// Original go pkg: google3/google/api/versioning_go_proto
+syntax = "proto3";
+
+package google.api;
+
+option go_package = "google.golang.org/genproto/googleapis/api/annotations;annotations";
+
+import "net/proto2/proto/descriptor.proto";
+
+message VersioningRule {
+  string selector = 1;
+  string restriction = 2;
+}
+
+message VersioningFileInfo {
+  string original_name = 1;
+  string original_proto_package = 2;
+  string new_api_version = 3;
+  proto2.FileOptions original_file_options = 4;
+}

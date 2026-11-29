@@ -1,0 +1,13 @@
+// Recovered from language-server.exe @ 0x1442d69e2 len=524
+// Original go pkg: google3/security/context/proto/policy/usage_restriction_go_proto
+syntax = "proto2";
+
+package security.context;
+
+import "net/proto2/proto/descriptor.proto";
+import "security/context/proto/policy/policy_bundle_types.proto";
+
+message UsageRestriction {
+  repeated rpcsp.Framework unsupported_frameworks = 1;
+  optional string note = 2;
+}

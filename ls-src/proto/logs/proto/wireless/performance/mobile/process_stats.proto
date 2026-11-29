@@ -1,0 +1,27 @@
+// Recovered from language-server.exe @ 0x1443026e6 len=1008
+// Original go pkg: google3/logs/proto/wireless/performance/mobile/process_stats_go_proto
+syntax = "proto2";
+
+package logs.proto.wireless.performance.mobile;
+
+import "google/api/inclusion.proto";
+import "logs/proto/wireless/performance/mobile/annotations.proto";
+import "privacy/pattributes/annotations/proto_field.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+message ProcessStats {
+  optional logs.proto.wireless.performance.mobile.AndroidProcessStats android_process_stats = 1;
+  optional logs.proto.wireless.performance.mobile.IosProcessStats ios_process_stats = 2 [deprecated = true];
+}
+
+message AndroidProcessStats {
+  optional int64 process_elapsed_time_ms = 1;
+  optional bool is_in_foreground = 2;
+  optional int32 thread_count = 3;
+  optional string process_name = 4 [deprecated = true];
+  optional int32 oom_score_adj = 5;
+  optional string importance_reason_component = 6;
+}
+
+message IosProcessStats {
+}

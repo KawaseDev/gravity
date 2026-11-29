@@ -1,0 +1,17 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "CommonJS",
+    "moduleResolution": "Node",
+    "esModuleInterop": true,
+    "newLine": "lf",
+    "rootDir": "electron/src",
+    "outDir": "electron/dist",
+    "strict": false,
+    "skipLibCheck": true,
+    "noCheck": true,
+    "removeComments": false,
+    "sourceMap": false
+  },
+  "include": ["electron/src/**/*.ts"]
+}

@@ -1,0 +1,18 @@
+// Recovered from language-server.exe @ 0x1442ea7ea len=755
+// Original go pkg: google3/privacy/data_governance/attributes/proto/cloud_admin_access_go_proto
+syntax = "proto3";
+
+package privacy.data_governance.attributes;
+
+import "google/api/inclusion.proto";
+import "privacy/data_governance/attributes/proto/classification.proto";
+
+enum DataFormat {
+  FORMAT_UNSPECIFIED = 0;
+  FORMAT_FULL = 1;
+  FORMAT_LOG = 2;
+}
+
+message CloudAdminAccess {
+  optional privacy.data_governance.attributes.DataFormat data_format = 1;
+}

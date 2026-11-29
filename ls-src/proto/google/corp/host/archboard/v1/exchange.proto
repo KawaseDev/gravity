@@ -1,0 +1,101 @@
+// Recovered from language-server.exe @ 0x14439e9d1 len=3410
+// Original go pkg: google3/google/corp/host/archboard/v1/exchange_go_proto
+syntax = "proto3";
+
+package google.corp.host.archboard.v1;
+
+import "google/api/annotations.proto";
+import "google/api/field_behavior.proto";
+import "google/corp/host/archboard/v1/shared.proto";
+import "google/corp/host/archboard/v1/taxonomy.proto";
+import "google/protobuf/field_mask.proto";
+import "google/protobuf/timestamp.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+message ExchangeRequest {
+  google.corp.host.archboard.v1.Identifier identifier = 1;
+  google.protobuf.FieldMask star_mask = 2;
+}
+
+message ExchangeResponse {
+  google.corp.host.archboard.v1.ArchboardStar star = 1;
+}
+
+message BatchExchangeRequest {
+  repeated google.corp.host.archboard.v1.Identifier identifiers = 1;
+  google.protobuf.FieldMask star_mask = 2;
+}
+
+message BatchExchangeResponse {
+  message Match {
+    google.corp.host.archboard.v1.Identifier identifier = 1;
+    google.corp.host.archboard.v1.ArchboardStar star = 2;
+  }
+  repeated google.corp.host.archboard.v1.BatchExchangeResponse.Match matches = 1;
+  repeated google.corp.host.archboard.v1.Identifier not_found_identifiers = 2;
+}
+
+message Identifier {
+  enum Type {
+    UNKNOWN = 0;
+    ARCHBOARD = 1;
+    ARCHBOARD_WITH_RETIRED = 3;
+    PRIMARY_FQDN = 2;
+    GCE_ID = 4;
+    MAC_ADDRESS = 5;
+    EK_CERT_FINGERPRINT = 6;
+  }
+  google.corp.host.archboard.v1.Identifier.Type type = 1;
+  string value = 2;
+}
+
+message ArchboardStar {
+  google.corp.host.archboard.v1.Identity identity = 1;
+  google.protobuf.Timestamp create_time = 5;
+  google.protobuf.Timestamp update_time = 3;
+  string primary_fqdn = 2;
+  google.corp.host.archboard.v1.HardwareIdentifier hardware_identifier = 4;
+}
+
+message StarConstraints {
+  enum FilterStrategy {
+    FILTER_STRATEGY_UNSPECIFIED = 0;
+    FILTER_STRATEGY_INCLUDE = 1;
+    FILTER_STRATEGY_EXCLUDE = 2;
+  }
+  google.protobuf.Timestamp start_last_updated_at = 1;
+  google.protobuf.Timestamp end_last_updated_at = 2;
+  repeated google.corp.host.archboard.v1.Type taxonomy_types = 3;
+  google.corp.host.archboard.v1.StarConstraints.FilterStrategy taxonomy_filter_strategy = 4;
+}
+
+message SearchRequest {
+  string query = 1;
+  int32 page_size = 2;
+  string page_token = 3;
+  google.protobuf.FieldMask star_mask = 4;
+}
+
+message SearchResponse {
+  repeated google.corp.host.archboard.v1.ArchboardStar results = 1;
+  string next_page_token = 2;
+}
+
+message ListArchboardStarsRequest {
+  int32 page_size = 1;
+  string page_token = 2;
+  google.protobuf.FieldMask star_mask = 3;
+  google.corp.host.archboard.v1.StarConstraints constraints = 4;
+}
+
+message ListArchboardStarsResponse {
+  repeated google.corp.host.archboard.v1.ArchboardStar results = 1;
+  string next_page_token = 2;
+}
+
+service ArchboardExchange {
+  rpc Exchange(google.corp.host.archboard.v1.ExchangeRequest) returns (google.corp.host.archboard.v1.ExchangeResponse);
+  rpc BatchExchange(google.corp.host.archboard.v1.BatchExchangeRequest) returns (google.corp.host.archboard.v1.BatchExchangeResponse);
+  rpc Search(google.corp.host.archboard.v1.SearchRequest) returns (google.corp.host.archboard.v1.SearchResponse);
+  rpc ListArchboardStars(google.corp.host.archboard.v1.ListArchboardStarsRequest) returns (google.corp.host.archboard.v1.ListArchboardStarsResponse);
+}

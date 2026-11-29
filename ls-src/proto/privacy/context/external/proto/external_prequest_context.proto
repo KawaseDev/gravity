@@ -1,0 +1,10 @@
+// Recovered from language-server.exe @ 0x1442b5f51 len=258
+// Original go pkg: google3/privacy/context/external/proto/external_prequest_context_go_proto
+syntax = "proto2";
+
+package privacy.context.external;
+
+message ExternalPRequestContext {
+  optional int32 origin_associated_product_id = 13;
+  optional bool is_incognito = 24;
+}

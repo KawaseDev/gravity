@@ -1,0 +1,16 @@
+// Recovered from language-server.exe @ 0x1442c946d len=403
+// Original go pkg: google3/privacy/data_governance/attributes/proto/retention_go_proto
+syntax = "proto3";
+
+package privacy.data_governance.attributes;
+
+import "google/api/inclusion.proto";
+
+enum ExemptReason {
+  REASON_UNKNOWN = 0;
+  ANONYMOUS_DATA = 1;
+  EMPLOYEE_DATA = 2;
+  INTERNAL_BUSINESS_DATA = 3;
+  PUBLIC_DATA = 4;
+  SIMULATED_TEST_DATA = 5;
+}

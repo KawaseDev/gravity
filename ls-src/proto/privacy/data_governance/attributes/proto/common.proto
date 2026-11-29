@@ -1,0 +1,31 @@
+// Recovered from language-server.exe @ 0x14431d9f3 len=1309
+// Original go pkg: google3/privacy/data_governance/attributes/proto/common_go_proto
+syntax = "proto3";
+
+package privacy.data_governance.attributes;
+
+import "google/api/inclusion.proto";
+import "privacy/data_governance/attributes/proto/classification.proto";
+
+message Location {
+  string cluster = 1 [deprecated = true];
+  string iso3166_region = 2 [deprecated = true];
+  string cloud_region = 4 [deprecated = true];
+  string cloud_zone = 5 [deprecated = true];
+  reserved 3;
+}
+
+message EncryptionProperties {
+  enum EncryptionStatus {
+    ENCRYPTION_STATUS_UNSPECIFIED = 0;
+    NOT_ENCRYPTED = 1;
+    PARTIALLY_ENCRYPTED = 2;
+    ENCRYPTED = 3;
+  }
+  enum CryptographicKeyStatus {
+    CRYPTOGRAPHIC_KEY_STATUS_UNSPECIFIED = 0;
+    CRYPTOGRAPHIC_KEY_STATUS_INACCESSIBLE_TO_GOOGLERS = 1;
+  }
+  privacy.data_governance.attributes.EncryptionProperties.EncryptionStatus status = 1;
+  repeated privacy.data_governance.attributes.EncryptionProperties.CryptographicKeyStatus cryptographic_key_status = 2;
+}

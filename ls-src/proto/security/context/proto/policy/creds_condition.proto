@@ -1,0 +1,49 @@
+// Recovered from language-server.exe @ 0x144341293 len=1854
+// Original go pkg: google3/security/context/proto/policy/creds_condition_go_proto
+syntax = "proto2";
+
+package security.context;
+
+import "google/api/inclusion.proto";
+import "security/context/proto/policy/dataaccessscope_condition.proto";
+import "security/context/proto/policy/usage_restriction.proto";
+
+message CredsCondition {
+  oneof condition {
+    security.context.DeviceTrustLevelCondition device_trust_level = 1;
+    security.context.OauthCondition oauth = 2;
+    security.context.OsidDomainCondition osid_domain = 3;
+    security.context.DataAccessScopeCondition data_access_scope = 4;
+  }
+  reserved 5;
+}
+
+message DeviceTrustLevelCondition {
+  enum TrustLevel {
+    INDETERMINATE = 0;
+    UNTRUSTED_DEVICE = 2;
+    REMEDIATION_TRUSTED_DEVICE = 5;
+    MINIMALLY_TRUSTED_DEVICE = 10;
+    MOSTLY_TRUSTED_DEVICE = 20;
+    FULLY_TRUSTED_DEVICE = 30;
+    HIT_TRUSTED_DEVICE = 35;
+    RIX_TRUSTED_DEVICE = 40 [deprecated = true];
+    RMG_TRUSTED_DEVICE = 50 [deprecated = true];
+  }
+  optional security.context.DeviceTrustLevelCondition.TrustLevel minimum = 1;
+  optional bool loas_origin_trusted = 2;
+}
+
+message OauthCondition {
+  enum OAuthMode {
+    ALLOW_ALL = 0;
+    ALLOW_NON_OAUTH_ONLY = 1;
+    ALLOW_OAUTH_ONLY = 2;
+  }
+  repeated int32 allow_scopes = 1;
+  optional security.context.OauthCondition.OAuthMode mode = 2;
+}
+
+message OsidDomainCondition {
+  repeated string allow_domains = 1;
+}

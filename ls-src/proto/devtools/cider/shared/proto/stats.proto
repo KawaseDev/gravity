@@ -1,0 +1,13 @@
+// Recovered from language-server.exe @ 0x1442b7e17 len=268
+// Original go pkg: google3/devtools/cider/shared/proto/stats_go_proto
+edition = "2023";
+
+package editorservices.logging;
+
+message Activity {
+  string activity_type = 1;
+  int32 count = 2;
+  int64 walltime_usec = 3;
+  int64 total_duration_usec = 4;
+  int64 total_bytes = 5;
+}

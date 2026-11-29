@@ -1,0 +1,14 @@
+// Recovered from language-server.exe @ 0x1442da9d1 len=568
+// Original go pkg: google3/third_party/jetski/jetbox_summaries_pb/jetbox_summaries_go_proto
+syntax = "proto3";
+
+package jetbox_summaries_pb;
+
+option go_package = "google3/third_party/jetski/jetbox_summaries_pb";
+
+import "third_party/jetski/jetski_cortex_pb/jetski_cortex.proto";
+
+message SummariesState {
+  map<string, exa.jetski_cortex_pb.CascadeTrajectorySummary> summaries = 1;
+  map<string, int64> file_mod_times = 2;
+}

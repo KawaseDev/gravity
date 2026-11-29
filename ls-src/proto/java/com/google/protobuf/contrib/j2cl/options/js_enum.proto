@@ -1,0 +1,7 @@
+// Recovered from language-server.exe @ 0x1442b76cb len=265
+// Original go pkg: google3/java/com/google/protobuf/contrib/j2cl/options/js_enum_go_proto
+syntax = "proto2";
+
+package protobuf.contrib.j2cl.options;
+
+import "net/proto2/proto/descriptor.proto";

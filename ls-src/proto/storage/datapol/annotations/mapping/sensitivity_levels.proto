@@ -1,0 +1,13 @@
+// Recovered from language-server.exe @ 0x1442c54bc len=374
+// Original go pkg: google3/storage/datapol/annotations/mapping/sensitivity_levels_go_proto
+edition = "2023";
+
+package datapol.mapping;
+
+enum Sensitivity {
+  DS_UNDEFINED = 0;
+  DS_PERSONALLY_IDENTIFIABLE_INFORMATION = 1;
+  DS_POSSIBLY_IDENTIFYING_ATTRIBUTES = 2;
+  DS_HIGH_ENTROPY_FIELDS = 3;
+  DS_NOT_SENSITIVE = 4;
+}

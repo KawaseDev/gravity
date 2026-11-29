@@ -1,0 +1,18 @@
+// Recovered from language-server.exe @ 0x1442d700d len=531
+// Original go pkg: google3/google/rpc/context/context_go_proto
+syntax = "proto3";
+
+package google.rpc.context;
+
+import "google/protobuf/timestamp.proto";
+
+message ProjectContext {
+  uint64 project_number = 1;
+  string project_id = 3;
+  map<string, google.rpc.context.ProjectProperty> properties = 2;
+  google.protobuf.Timestamp read_time = 4;
+}
+
+message ProjectProperty {
+  repeated string values = 1;
+}

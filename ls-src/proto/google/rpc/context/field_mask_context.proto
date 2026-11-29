@@ -1,0 +1,12 @@
+// Recovered from language-server.exe @ 0x1442bed40 len=313
+// Original go pkg: google3/google/rpc/context/context_go_proto
+syntax = "proto3";
+
+package google.rpc.context;
+
+import "google/protobuf/field_mask.proto";
+
+message FieldMaskContext {
+  google.protobuf.FieldMask request_mask = 1;
+  google.protobuf.FieldMask response_mask = 2;
+}

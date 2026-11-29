@@ -1,0 +1,31 @@
+// Losslessly reconstructed from embedded FileDescriptorProto in Antigravity v2.34.0
+syntax = "proto3";
+
+package google.protobuf;
+
+message Api {
+  string name = 1;
+  repeated google.protobuf.Method methods = 2;
+  repeated google.protobuf.Option options = 3;
+  string version = 4;
+  google.protobuf.SourceContext source_context = 5;
+  repeated google.protobuf.Mixin mixins = 6;
+  google.protobuf.Syntax syntax = 7;
+  string edition = 8;
+}
+
+message Method {
+  string name = 1;
+  string request_type_url = 2;
+  bool request_streaming = 3;
+  string response_type_url = 4;
+  bool response_streaming = 5;
+  repeated google.protobuf.Option options = 6;
+  google.protobuf.Syntax syntax = 7;
+  string edition = 8;
+}
+
+message Mixin {
+  string name = 1;
+  string root = 2;
+}

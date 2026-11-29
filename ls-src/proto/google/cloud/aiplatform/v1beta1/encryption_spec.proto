@@ -1,0 +1,15 @@
+// Recovered from language-server.exe @ 0x1442deef4 len=614
+// Original go pkg: google3/google/cloud/aiplatform/v1beta1/encryption_spec_go_proto
+syntax = "proto3";
+
+package google.cloud.aiplatform.v1beta1;
+
+import "cloud/security/kms/boq/keytracking/proto/key_tracking_annotations.proto";
+import "google/api/field_behavior.proto";
+import "google/api/policy.proto";
+import "google/api/versioning.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+message EncryptionSpec {
+  string kms_key_name = 1;
+}

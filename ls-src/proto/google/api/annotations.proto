@@ -1,0 +1,10 @@
+// Recovered from language-server.exe @ 0x1442bb6f5 len=291
+// Original go pkg: google3/google/api/annotations_go_proto
+syntax = "proto3";
+
+package google.api;
+
+option go_package = "google.golang.org/genproto/googleapis/api/annotations;annotations";
+
+import "google/api/http.proto";
+import "net/proto2/proto/descriptor.proto";

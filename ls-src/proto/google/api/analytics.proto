@@ -1,0 +1,34 @@
+// Recovered from language-server.exe @ 0x144304ac5 len=1036
+// Original go pkg: google3/google/api/service_config_go_proto
+syntax = "proto3";
+
+package google.api;
+
+import "google/api/inclusion.proto";
+import "google/api/visibility.proto";
+import "net/proto2/proto/descriptor.proto";
+
+message Analytics {
+  message AnalyticsDestination {
+    string monitored_resource = 1;
+    repeated string metrics = 2;
+  }
+  repeated google.api.Analytics.AnalyticsDestination producer_destinations = 1;
+  repeated google.api.AnalyticsRule rules = 2;
+}
+
+message AnalyticsRule {
+  string selector = 1;
+  google.api.AnalyticsSamplingConfiguration sampling_configuration = 2;
+  google.api.BusinessIntelligenceConfig business_intelligence = 3;
+  bool append_trace_id = 4;
+}
+
+message AnalyticsSamplingConfiguration {
+  bool enable_sampling = 1;
+  double sampling_ratio = 2;
+}
+
+message BusinessIntelligenceConfig {
+  bool active_developer_method = 1;
+}

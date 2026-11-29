@@ -1,0 +1,19 @@
+// Recovered from language-server.exe @ 0x1442ea218 len=745
+// Original go pkg: google3/learning/genai/api/interactions/proto/execution_options_go_proto
+edition = "2023";
+
+package genai;
+
+import "google/api/inclusion.proto";
+import "google/api/visibility.proto";
+import "google/protobuf/timestamp.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+message ExecutionOptions {
+  genai.AsyncExecutionOptions async_execution_options = 1;
+}
+
+message AsyncExecutionOptions {
+  google.protobuf.Timestamp expiration_time = 1;
+  int64 priority = 2;
+}

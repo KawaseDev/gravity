@@ -1,0 +1,14 @@
+// Recovered from language-server.exe @ 0x1442dd04c len=595
+// Original go pkg: google3/privacy/data_governance/attributes/proto/processing_type_go_proto
+syntax = "proto3";
+
+package privacy.data_governance.attributes;
+
+import "google/api/inclusion.proto";
+import "privacy/data_governance/attributes/proto/classification.proto";
+
+enum ProcessingType {
+  PROCESSING_TYPE_UNSPECIFIED = 0;
+  PROCESSING_TYPE_COPY = 1;
+  PROCESSING_TYPE_ML_INFERENCE = 2;
+}

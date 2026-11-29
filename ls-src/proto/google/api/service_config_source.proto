@@ -1,0 +1,19 @@
+// Recovered from language-server.exe @ 0x1442de0b8 len=606
+// Original go pkg: google3/google/api/service_config_go_proto
+syntax = "proto3";
+
+package google.api;
+
+option go_package = "google.golang.org/genproto/googleapis/api/serviceconfig;serviceconfig";
+
+import "google/api/field_behavior.proto";
+import "google/api/service.proto";
+import "google/api/visibility.proto";
+import "net/proto2/proto/descriptor.proto";
+
+message ServiceConfigSource {
+  repeated string experiments = 1;
+  proto2.FileDescriptorSet file_descriptor_set = 2;
+  google.api.Service raw_service_config = 3;
+  repeated string api_root_directories = 4;
+}

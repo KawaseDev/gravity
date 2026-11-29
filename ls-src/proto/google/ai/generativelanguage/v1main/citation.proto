@@ -1,0 +1,20 @@
+// Recovered from language-server.exe @ 0x1442fecd3 len=975
+// Original go pkg: google3/google/ai/generativelanguage/v1main_citation_go_proto
+syntax = "proto3";
+
+package google.ai.generativelanguage.v1main;
+
+import "google/api/field_behavior.proto";
+import "google/api/inclusion.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+message CitationMetadata {
+  repeated google.ai.generativelanguage.v1main.CitationSource citation_sources = 1;
+}
+
+message CitationSource {
+  optional int32 start_index = 1;
+  optional int32 end_index = 2;
+  optional string uri = 3;
+  optional string license = 4;
+}

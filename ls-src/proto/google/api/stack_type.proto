@@ -1,0 +1,15 @@
+// Recovered from language-server.exe @ 0x1442b7d0b len=268
+// Original go pkg: google3/google/api/stack_type_go_proto
+syntax = "proto3";
+
+package google.api;
+
+option go_package = "google.golang.org/genproto/googleapis/api/serviceconfig;serviceconfig";
+
+import "google/api/inclusion.proto";
+
+enum StackType {
+  STACK_TYPE_UNSPECIFIED = 0;
+  STABLE = 1;
+  EXPRESS = 2;
+}

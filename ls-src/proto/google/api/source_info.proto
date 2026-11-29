@@ -1,0 +1,14 @@
+// Recovered from language-server.exe @ 0x1442c143b len=335
+// Original go pkg: google3/google/api/service_config_go_proto
+syntax = "proto3";
+
+package google.api;
+
+option go_package = "google.golang.org/genproto/googleapis/api/serviceconfig;serviceconfig";
+
+import "google/api/inclusion.proto";
+import "google/protobuf/any.proto";
+
+message SourceInfo {
+  repeated google.protobuf.Any source_files = 1;
+}

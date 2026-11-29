@@ -1,0 +1,12 @@
+// Recovered from language-server.exe @ 0x1442b846a len=271
+// Original go pkg: google3/google/rpc/context/context_go_proto
+syntax = "proto3";
+
+package google.rpc.context;
+
+import "google/api/visibility.proto";
+import "google/protobuf/any.proto";
+
+message AbuseContext {
+  google.protobuf.Any abuse_data = 1;
+}

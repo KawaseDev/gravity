@@ -1,0 +1,13 @@
+// Recovered from language-server.exe @ 0x1442b5a4a len=257
+// Original go pkg: google3/third_party/golang/connectrpc_com/connect/v/v1/internal/proto/connectext/grpc/status/v1/status_go_proto
+syntax = "proto3";
+
+package grpc.status.v1;
+
+import "google/protobuf/any.proto";
+
+message Status {
+  int32 code = 1;
+  string message = 2;
+  repeated google.protobuf.Any details = 3;
+}

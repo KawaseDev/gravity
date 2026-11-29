@@ -1,0 +1,8 @@
+// Recovered from language-server.exe @ 0x14430cca9 len=1116
+// Original go pkg: google3/identity/ubermint/proto/platform_options_go_proto
+syntax = "proto3";
+
+package ubermint.options;
+
+import "net/proto2/proto/descriptor.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";

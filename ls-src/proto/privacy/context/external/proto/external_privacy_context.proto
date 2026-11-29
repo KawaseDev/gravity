@@ -1,0 +1,13 @@
+// Recovered from language-server.exe @ 0x1442c8986 len=395
+// Original go pkg: google3/privacy/context/external/proto/external_privacy_context_go_proto
+syntax = "proto2";
+
+package privacy.context.external;
+
+import "privacy/context/external/proto/external_prequest_context.proto";
+import "privacy/context/external/proto/external_sot_mappings.proto";
+
+message ExternalPrivacyContext {
+  optional privacy.context.external.ExternalPRequestContext prequest = 2;
+  optional privacy.context.external.ExternalSotMappings sot = 3;
+}

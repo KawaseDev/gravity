@@ -1,0 +1,11 @@
+// Recovered from language-server.exe @ 0x1442c39cf len=353
+// Original go pkg: google3/third_party/jetski_prod/localharness/environment/remote/hook_options_go_proto
+edition = "2023";
+
+package third_party.jetski_prod.localharness.environment.remote;
+
+option go_package = "google3/third_party/jetski_prod/localharness/environment/remote/hook_options_go_proto";
+
+message HookOptions {
+  extensions 100 to max;
+}

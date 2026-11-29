@@ -1,0 +1,39 @@
+// Recovered from language-server.exe @ 0x14432dfdb len=1528
+// Original go pkg: google3/google/api/service_config_go_proto
+syntax = "proto3";
+
+package google.api;
+
+option go_package = "google.golang.org/genproto/googleapis/api/serviceconfig;serviceconfig";
+
+import "google/api/inclusion.proto";
+import "google/api/policy.proto";
+import "google/api/visibility.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+message P4SAAuthPolicy {
+  optional string owner_project_id = 1;
+  optional bool allow_nonproduction_accounts = 2;
+  optional bool allow_access_on_success = 3;
+}
+
+message Control {
+  enum FailureMode {
+    DEFAULT_FAIL_OPEN = 0;
+    FAIL_CLOSED = 1;
+  }
+  message PolicyCallback {
+    string resource_type = 1;
+    string policy_callback_backend_address = 2;
+    string policy_callback_address = 3;
+    repeated string resource_patterns = 4;
+    optional string location_extractor = 5;
+    string selector = 6;
+  }
+  string environment = 1;
+  google.api.Control.FailureMode failure_mode = 2;
+  repeated google.api.MethodPolicy method_policies = 4;
+  repeated google.api.Control.PolicyCallback policy_callbacks = 5;
+  google.api.P4SAAuthPolicy p4sa_auth_policy = 6;
+  reserved 3;
+}

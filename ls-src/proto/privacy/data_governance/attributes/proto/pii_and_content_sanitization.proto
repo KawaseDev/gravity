@@ -1,0 +1,32 @@
+// Recovered from language-server.exe @ 0x1443d08c7 len=4422
+// Original go pkg: google3/privacy/data_governance/attributes/proto/pii_and_content_sanitization_go_proto
+syntax = "proto3";
+
+package privacy.data_governance.attributes;
+
+import "google/api/inclusion.proto";
+import "google/protobuf/timestamp.proto";
+import "privacy/data_governance/attributes/proto/classification.proto";
+
+message SanitizationProcess {
+  message Syft {
+    optional int32 inspect_template_id = 5;
+    optional int32 deidentify_template_id = 6;
+    optional google.protobuf.Timestamp detection_timestamp = 3;
+    optional google.protobuf.Timestamp transformation_timestamp = 4;
+    optional string inspect_template_path = 1 [deprecated = true];
+    optional string deidentify_template_path = 2 [deprecated = true];
+  }
+  message BardHumanReview {
+    bool reviewed_with_bard_pii_procedure = 1;
+    optional google.protobuf.Timestamp review_timestamp = 2;
+  }
+  oneof process {
+    privacy.data_governance.attributes.SanitizationProcess.Syft syft = 1;
+    privacy.data_governance.attributes.SanitizationProcess.BardHumanReview bard_human_review = 2;
+  }
+}
+
+message PiiAndContentSanitization {
+  repeated privacy.data_governance.attributes.SanitizationProcess sanitization = 1;
+}

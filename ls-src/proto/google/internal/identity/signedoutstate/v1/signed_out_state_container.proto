@@ -1,0 +1,14 @@
+// Recovered from language-server.exe @ 0x1442df15a len=614
+// Original go pkg: google3/google/internal/identity/signedoutstate/v1/signed_out_state_container_go_proto
+syntax = "proto3";
+
+package google.internal.identity.signedoutstate.v1;
+
+import "google/internal/identity/signedoutstate/v1/mobile_signed_out_consent.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+message SignedOutState {
+  string zwieback_token = 1;
+  google.internal.identity.signedoutstate.v1.MobileSignedOutConsent mobile_signed_out_consent = 2;
+  bytes rollout_bucket = 3;
+}

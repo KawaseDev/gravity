@@ -1,0 +1,18 @@
+// Recovered from language-server.exe @ 0x144347bb1 len=2005
+// Original go pkg: google3/privacy/data_governance/attributes/proto/consumer_trust_go_proto
+syntax = "proto3";
+
+package privacy.data_governance.attributes;
+
+import "google/api/inclusion.proto";
+import "privacy/data_governance/attributes/proto/classification.proto";
+
+message ConsumerTrust {
+  message Storage {
+    enum PolicyEnforcementState {
+      ENFORCEMENT_UNKNOWN = 0;
+      ENFORCEMENT_VIA_SALSA = 1;
+    }
+    repeated privacy.data_governance.attributes.ConsumerTrust.Storage.PolicyEnforcementState policy_enforcement_state = 1;
+  }
+}

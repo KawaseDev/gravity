@@ -1,0 +1,14 @@
+// Recovered from language-server.exe @ 0x1442c11a1 len=332
+// Original go pkg: google3/privacy/pgraph/proto/attributes/data_content_go_proto
+edition = "2023";
+
+package pgraph.attributes;
+
+import "google/api/inclusion.proto";
+
+enum DataContent {
+  DATA_CONTENT_UNDEFINED = 0;
+  DATA_CONTENT_YES = 1;
+  DATA_CONTENT_NO = 2;
+  DATA_CONTENT_UNKNOWN = 3;
+}

@@ -1,0 +1,19 @@
+// Recovered from language-server.exe @ 0x1442ff846 len=979
+// Original go pkg: google3/privacy/data_governance/attributes/proto/primary_for_portability_go_proto
+syntax = "proto3";
+
+package privacy.data_governance.attributes;
+
+import "google/api/inclusion.proto";
+import "net/proto2/proto/descriptor.proto";
+import "privacy/data_governance/attributes/proto/classification.proto";
+
+enum IsPrimaryForPortability {
+  PRIMARY_FOR_PORTABILITY_UNDEFINED = 0;
+  PRIMARY_FOR_PORTABILITY_YES = 1;
+  PRIMARY_FOR_PORTABILITY_NO = 2;
+}
+
+message PrimaryForPortability {
+  map<int32, privacy.data_governance.attributes.IsPrimaryForPortability> is_primary_for_tg_id = 1;
+}

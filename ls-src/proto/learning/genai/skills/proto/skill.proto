@@ -1,0 +1,38 @@
+// Recovered from language-server.exe @ 0x144316cca len=1227
+// Original go pkg: google3/learning/genai/skills/proto/skill_go_proto
+edition = "2023";
+
+package genai.skills;
+
+import "google/api/visibility.proto";
+import "learning/genai/skills/proto/skill_custom_extensions.proto";
+import "security/thinmint/proto/core/thinmint_core.proto";
+
+message SkillFile {
+  string mime_type = 1;
+  thinmint.ThinMint thin_mint = 5;
+  oneof content {
+    string text = 2;
+    bytes data = 3;
+    string guri = 4;
+  }
+}
+
+message Skill {
+  message InlineResources {
+    map<string, genai.skills.SkillFile> resources = 1;
+  }
+  string name = 1;
+  string skill_id = 2;
+  string description = 3;
+  string content = 4;
+  repeated string allowed_tools = 5;
+  map<string, string> metadata = 6;
+  string version = 9;
+  repeated string channels = 10;
+  genai.skills.SkillCustomExtensions custom_extensions = 100;
+  oneof resources {
+    genai.skills.Skill.InlineResources inline_resources = 7;
+    genai.skills.SkillFile zipped_resources = 8;
+  }
+}

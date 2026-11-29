@@ -1,0 +1,15 @@
+// Recovered from language-server.exe @ 0x1442ce208 len=445
+// Original go pkg: google3/google/cloud/businessaicode/entitlement_go_proto
+syntax = "proto3";
+
+package google.cloud.businessaicode.v1main;
+
+import "google/api/field_behavior.proto";
+import "google/api/visibility.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+message Entitlement {
+  string user_tier = 2;
+  string license_location = 3;
+  reserved 1;
+}

@@ -1,0 +1,28 @@
+// Recovered from language-server.exe @ 0x1442f028c len=805
+// Original go pkg: google3/google/iam/v1/pam_binding_id_go_proto
+syntax = "proto3";
+
+package google.iam.v1;
+
+import "google/api/field_behavior.proto";
+import "google/api/inclusion.proto";
+import "google/api/visibility.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+message PamBindingId {
+  message AttachmentProject {
+    int64 project = 1;
+  }
+  message AttachmentFolder {
+    int64 folder = 1;
+  }
+  message AttachmentOrganization {
+    int64 organization = 1;
+  }
+  string grant_uuid = 4;
+  oneof container {
+    google.iam.v1.PamBindingId.AttachmentProject project = 1;
+    google.iam.v1.PamBindingId.AttachmentFolder folder = 2;
+    google.iam.v1.PamBindingId.AttachmentOrganization organization = 3;
+  }
+}

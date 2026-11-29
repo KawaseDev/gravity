@@ -1,0 +1,22 @@
+// Recovered from language-server.exe @ 0x1442db969 len=574
+// Original go pkg: google3/google/api/service_config_go_proto
+syntax = "proto3";
+
+package google.api;
+
+option go_package = "google.golang.org/genproto/googleapis/api/serviceconfig;serviceconfig";
+
+import "google/api/inclusion.proto";
+import "google/api/policy.proto";
+
+message Context {
+  repeated google.api.ContextRule rules = 1;
+}
+
+message ContextRule {
+  string selector = 1;
+  repeated string requested = 2;
+  repeated string provided = 3;
+  repeated string allowed_request_extensions = 4;
+  repeated string allowed_response_extensions = 5;
+}

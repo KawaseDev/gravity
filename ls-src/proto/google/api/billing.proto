@@ -1,0 +1,33 @@
+// Recovered from language-server.exe @ 0x144306f94 len=1054
+// Original go pkg: google3/google/api/service_config_go_proto
+syntax = "proto3";
+
+package google.api;
+
+option go_package = "google.golang.org/genproto/googleapis/api/serviceconfig;serviceconfig";
+
+import "google/api/inclusion.proto";
+import "google/api/metric.proto";
+import "google/api/policy.proto";
+import "google/api/visibility.proto";
+
+message Billing {
+  message BillingDestination {
+    string monitored_resource = 1;
+    repeated string metrics = 2;
+  }
+  repeated string metrics = 1;
+  repeated google.api.BillingStatusRule rules = 5;
+  string billing_service_name = 6;
+  repeated google.api.AreaUnderCurveParams area_under_curve_params = 7;
+  repeated google.api.Billing.BillingDestination consumer_destinations = 8;
+  reserved 2;
+  reserved 3;
+  reserved 4;
+}
+
+message BillingStatusRule {
+  string selector = 1;
+  repeated string allowed_statuses = 2;
+  string flags = 3;
+}

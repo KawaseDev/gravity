@@ -1,0 +1,13 @@
+// Recovered from language-server.exe @ 0x1442d4d8e len=509
+// Original go pkg: google3/devrel/primes/protos/primes_annotations_go_proto
+edition = "2023";
+
+package devrel.primes.protos;
+
+import "devrel/primes/protos/anonymization.proto";
+import "net/proto2/proto/descriptor.proto";
+
+message PrimesAnonymizationAnnotation {
+  devrel.primes.protos.AnonymizedMessageSource source = 1;
+  devrel.primes.protos.AnonymizationMethod method = 2;
+}

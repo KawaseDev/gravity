@@ -1,0 +1,19 @@
+// Recovered from language-server.exe @ 0x1442cd5f5 len=438
+// Original go pkg: google3/google/api/operation_go_proto
+syntax = "proto3";
+
+package google.api;
+
+option go_package = "google.golang.org/genproto/googleapis/api/operation;operation";
+
+import "google/api/inclusion.proto";
+
+message Operations {
+  repeated google.api.OperationRule rules = 1;
+}
+
+message OperationRule {
+  string selector = 1;
+  string lro_response_type = 2;
+  string lro_metadata_type = 3;
+}
