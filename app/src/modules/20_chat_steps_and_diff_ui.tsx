@@ -23059,6 +23059,23 @@ export function __initModule() {
   }) => {
     var errorMessageStep = step.step.case === "errorMessage" ? step.step.value : undefined,
       stepError = getStepError(step);
+    if (errorMessageStep?.error?.fullError === "output_classifier_triggered") {
+      return (
+        <AgentMessageBubble
+          actions={actions}
+          contextMenuItems={contextMenuItems}
+          position={position}
+          stepIndex={getSourceStepIndex(step.metadata)}
+        >
+          <div className="inline-flex items-center gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs font-medium text-amber-600 dark:text-amber-400 select-text">
+            <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+            <span>
+              {errorMessageStep?.error?.userErrorMessage || "Output classifier triggered"}
+            </span>
+          </div>
+        </AgentMessageBubble>
+      );
+    }
     return (
       <AgentMessageBubble
         actions={actions}

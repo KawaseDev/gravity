@@ -13,7 +13,7 @@ export const DEFAULTS = new Map([
     // and closing all windows is expected to quit the application.
     [SettingKey.RUN_IN_BACKGROUND, process.platform === 'darwin'],
     [SettingKey.KEEP_COMPUTER_AWAKE, false],
-    [SettingKey.AUTO_CHECK_FOR_UPDATES, true],
+    [SettingKey.AUTO_CHECK_FOR_UPDATES, false],
 ]);
 /**
  * A thin wrapper around StorageManager to listen for changes

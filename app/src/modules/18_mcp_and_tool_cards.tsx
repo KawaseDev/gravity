@@ -15075,7 +15075,14 @@ export function __initModule() {
     var ErrorDetails =
       (getGenericStepRenderInfo(step)?.showOnError ?? false) ? null : (ErrorDetails =
           getStepError(step)) ? (
-        <CortexStepErrorCard debugMode={debugMode} step={step} errorDetails={ErrorDetails} />
+        ErrorDetails.fullError === "output_classifier_triggered" ? (
+          <div className="my-1 inline-flex items-center gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs font-medium text-amber-600 dark:text-amber-400 select-text">
+            <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+            <span>{ErrorDetails.userErrorMessage || "Output classifier triggered"}</span>
+          </div>
+        ) : (
+          <CortexStepErrorCard debugMode={debugMode} step={step} errorDetails={ErrorDetails} />
+        )
       ) : null;
     if (ErrorDetails) return ErrorDetails;
     if (step.step.case === undefined) return null;

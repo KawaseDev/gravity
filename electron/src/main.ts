@@ -1,4 +1,4 @@
-import { app, autoUpdater, ipcMain, session, dialog, Menu, BrowserWindow } from "electron";
+import { app, ipcMain, session, dialog, Menu, BrowserWindow } from "electron";
 import main from "electron-log/main";
 import { registerIpcHandlers } from "./ipcHandlers";
 import { registerCableWebAuthnIpcHandlers } from "./cablev2";
@@ -9,7 +9,7 @@ import * as readline from "readline";
 import { redactUrlTokens, buildLsRestartWindowUrl } from "./authBootstrap";
 import { getLocalHubWindows, getHubWebContents, isHubWindowBootstrapping, createWindow, showOrCreateWindow, loadHubWindowUrl, showQuitConfirmation, getFocusedHubWindow, getHubWindows, setShowQuitConfirmation } from "./utils";
 import { prefetchShellEnv, getLsPort, getLsCL, LS_BINARY, startAndMonitorLanguageServer, setupLocalCertTrust, getLsProcess, killLanguageServer } from "./languageServer";
-import { getHostUpdateStatus, applyHostUpdate, initAutoUpdater } from "./updater";
+import { getHostUpdateStatus, applyHostUpdate } from "./updater";
 import { startHostBridgeServer } from "./hostBridgeServer";
 import { evaluateRemoteControlBrowserStreamEnabled, startMendelFlagSync } from "./mendelFlagSync";
 import { WINDOW_ORIGIN, DYNAMIC_PORT, RC_BROWSER_STREAM_FLAG, CUSTOM_FLAG_OVERRIDES_STORAGE_KEY } from "./constants";
@@ -48,7 +48,7 @@ if (!gotTheLock) {
     process.exit(0);
 }
 if (process.platform === 'win32') {
-    app.setAppUserModelId('com.google.antigravity');
+    app.setAppUserModelId('com.gravity.desktop');
 }
 // ---------------------------------------------------------------------------
 // State
@@ -351,8 +351,6 @@ app
     }
     if (!HEADLESS) {
         sshWindows = new SshWindowRestore(path.join(app.getPath('userData'), SSH_WINDOWS_FILE));
-        // On macOS an update closes every window before 'before-quit'.
-        autoUpdater.on('before-quit-for-update', () => sshWindows?.freezeForUpdate());
     }
     remoteManager = new RemoteManager({
         mainStorage: storageManager,
@@ -453,7 +451,7 @@ app
                 type: 'warning',
                 title: 'WSL distro not found',
                 message: `The WSL distro "${WSL_DISTRO}" is no longer installed.`,
-                detail: 'Antigravity opened on Windows instead.',
+                detail: 'Gravity opened on Windows instead.',
             });
         }
         WSL_DISTRO = '';
@@ -692,8 +690,6 @@ app
         });
     }
     openStartupSshWindows();
-    // Start checking for app updates.
-    initAutoUpdater(HEADLESS, settingsService);
     hasStartedMainApplication = true;
 })
     .catch(() => {

@@ -1,6 +1,6 @@
-appId: com.google.antigravity
-productName: Antigravity
-copyright: Copyright © Google
+appId: com.gravity.desktop
+productName: Gravity
+copyright: Copyright © Gravity
 directories:
   output: dist-release
   app: electron
@@ -21,9 +21,9 @@ extraResources:
   - from: app/dist
     to: web
 protocols:
-  - name: Antigravity
+  - name: Gravity
     schemes:
-      - antigravity
+      - gravity
 win:
   target:
     - target: nsis
@@ -33,13 +33,13 @@ win:
       arch:
         - x64
   icon: electron/icon.ico
-  executableName: Antigravity
+  executableName: Gravity
 nsis:
   oneClick: false
   perMachine: false
   allowToChangeInstallationDirectory: true
   createDesktopShortcut: true
   createStartMenuShortcut: true
-  shortcutName: Antigravity
-  uninstallDisplayName: Antigravity
-  artifactName: Antigravity-Setup-${version}-${arch}.${ext}
+  shortcutName: Gravity
+  uninstallDisplayName: Gravity
+  artifactName: Gravity-Setup-${version}-${arch}.${ext}

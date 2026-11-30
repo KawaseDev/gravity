@@ -17,7 +17,6 @@ const updaterAPI = {
     },
     applyUpdate: () => ipcRenderer.invoke('updater:apply'),
     quitAndInstall: () => ipcRenderer.invoke('updater:quit-and-install'),
-    checkForUpdates: () => ipcRenderer.invoke('updater:check-for-updates'),
     getState: () => ipcRenderer.invoke('updater:get-state'),
 };
 let deviceChooserSubscriberCount = 0;

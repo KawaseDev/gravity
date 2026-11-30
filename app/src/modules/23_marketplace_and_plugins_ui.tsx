@@ -10126,8 +10126,6 @@ function TitlebarRightActions({
           WebkitAppRegion: "no-drag",
         }}
       >
-        {isTopRightMost && updateNudge !== "hidden" && <TitlebarAppUpdateButton />}
-        {isTopRightMost && updateNudge !== "hidden" && <ManualUpdateNudgeButton />}
         {isAuxPaneRedesignEnabled && hasMultiplePanes && (
           <TitlebarMoreActionsMenu cascadeId={cascadeId} paneId={paneId} />
         )}

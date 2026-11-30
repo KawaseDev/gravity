@@ -870,7 +870,7 @@ function resolveDefaultDownloadTarget(rawFilename, getDefaultDownloadsDir, getUs
         if (typeof tmpBase === 'string' && tmpBase.length > 0) {
             const uidSuffix = typeof process.getuid === 'function' ? `-${process.getuid()}` : '';
             candidates.push({
-                dir: path.join(tmpBase, `antigravity-browser-downloads${uidSuffix}`),
+                dir: path.join(tmpBase, `gravity-browser-downloads${uidSuffix}`),
                 isSharedTmpFallback: true,
             });
         }

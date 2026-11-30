@@ -30,8 +30,8 @@ if ([string]::IsNullOrWhiteSpace($OutputDir)) {
     $OutputDir = Join-Path $repoRoot "dist-release"
 }
 $unpackedDir = Join-Path $OutputDir "win-unpacked"
-$portableZip = Join-Path $OutputDir "Antigravity-$appVersion-win-x64-portable.zip"
-$installerExe = Join-Path $OutputDir "Antigravity-Setup-$appVersion-x64.exe"
+$portableZip = Join-Path $OutputDir "Gravity-$appVersion-win-x64-portable.zip"
+$installerExe = Join-Path $OutputDir "Gravity-Setup-$appVersion-x64.exe"
 
 # Helper: Win32 PE icon resource patcher (embeds icon.ico into RT_ICON / RT_GROUP_ICON #1)
 function Patch-ExeIcon([string]$ExePath, [string]$IcoPath) {
@@ -193,7 +193,7 @@ New-Item -ItemType Directory -Force -Path $unpackedDir | Out-Null
 
 # Copy Electron runtime files (skip dev-only backup/stamp files and default_app.asar)
 Get-ChildItem -Path $electronDistDir | ForEach-Object {
-    if ($_.Name -in @("electron.exe", "electron.orig.exe", "electron.exe.icon-stamp", "Antigravity.exe")) {
+    if ($_.Name -in @("electron.exe", "electron.orig.exe", "electron.exe.icon-stamp", "Antigravity.exe", "Gravity.exe")) {
         return
     }
     Copy-Item -Recurse -Force $_.FullName (Join-Path $unpackedDir $_.Name)
@@ -203,12 +203,12 @@ if (Test-Path $defaultAsar) {
     Remove-Item -Force $defaultAsar
 }
 
-# Create branded Antigravity.exe from pristine Electron binary and embed icon.ico
+# Create branded Gravity.exe from pristine Electron binary and embed icon.ico
 $baseElectronExe = Join-Path $electronDistDir "electron.orig.exe"
 if (-not (Test-Path $baseElectronExe)) {
     $baseElectronExe = Join-Path $electronDistDir "electron.exe"
 }
-$targetExe = Join-Path $unpackedDir "Antigravity.exe"
+$targetExe = Join-Path $unpackedDir "Gravity.exe"
 Copy-Item -Force $baseElectronExe $targetExe
 $icoPath = Join-Path $electronSrcDir "icon.ico"
 Patch-ExeIcon -ExePath $targetExe -IcoPath $icoPath

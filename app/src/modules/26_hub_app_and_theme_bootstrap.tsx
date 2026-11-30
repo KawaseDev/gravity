@@ -13870,6 +13870,100 @@ async function persistVerboseConversationSteps(jetboxStateStore, verboseConversa
     verboseConversationSteps: verboseConversationSteps,
   });
 }
+async function persistBypassSetting(jetboxStateStore, key, value) {
+  let nextBypass = {
+    ...(jetboxStateStore.bypassSettings ?? {}),
+    [key]: Boolean(value),
+  };
+  jetboxStateStore.bypassSettings = nextBypass;
+  jetboxStateStore.bypassSettingsLoaded = true;
+  jetboxStateStore.JSC$22295__onDidChange.fire();
+  try {
+    let baseUrl = typeof window !== "undefined" ? window.location.origin : "";
+    await fetch(`${baseUrl}/exa.language_server_pb.LanguageServerService/SetBypassSettings`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-codeium-csrf-token": getCsrfToken(),
+      },
+      body: JSON.stringify({
+        [key]: Boolean(value),
+      }),
+    });
+  } catch {}
+}
+async function persistModelCompactionSetting(jetboxStateStore, payload) {
+  if (!payload || typeof payload !== "object") return;
+  if (payload.type === "refresh") {
+    await jetboxStateStore.refreshModelCompactionSettings(Boolean(payload.forceRefresh));
+    return;
+  }
+  let modelId = typeof payload.modelId === "string" ? payload.modelId.trim() : "";
+  if (!modelId) return;
+  let rawThreshold = Number(payload.threshold ?? 0);
+  let threshold = Number.isFinite(rawThreshold) && rawThreshold > 0 ? Math.round(rawThreshold) : 0;
+
+  let prev = jetboxStateStore.modelCompactionSettings ?? {
+    models: [],
+    overrides: {},
+    loaded: false,
+    loading: false,
+  };
+  let nextOverrides = { ...(prev.overrides ?? {}) };
+  if (threshold > 0) {
+    nextOverrides[modelId] = threshold;
+  } else {
+    delete nextOverrides[modelId];
+  }
+  let nextModels = Array.isArray(prev.models)
+    ? prev.models.map((item) => {
+        if (!item || item.modelId !== modelId) return item;
+        let maxCtx = Number(item.maxContextTokens ?? 0);
+        let clamped = threshold > 0 && maxCtx > 0 ? Math.min(threshold, maxCtx) : threshold;
+        let defaultTh = Number(item.defaultCompactionThreshold ?? 0);
+        return {
+          ...item,
+          customCompactionThreshold: clamped,
+          effectiveCompactionThreshold: clamped > 0 ? clamped : defaultTh,
+        };
+      })
+    : [];
+  jetboxStateStore.modelCompactionSettings = {
+    ...prev,
+    models: nextModels,
+    overrides: nextOverrides,
+    loaded: true,
+    loading: false,
+  };
+  jetboxStateStore.JSC$22295__onDidChange.fire();
+
+  try {
+    let baseUrl = typeof window !== "undefined" ? window.location.origin : "";
+    let resp = await fetch(
+      `${baseUrl}/exa.language_server_pb.LanguageServerService/SetModelCompactionSettings`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-codeium-csrf-token": getCsrfToken(),
+        },
+        body: JSON.stringify({
+          modelId: modelId,
+          threshold: threshold,
+        }),
+      }
+    );
+    if (!resp.ok) return;
+    let data = await resp.json();
+    jetboxStateStore.modelCompactionSettings = {
+      models: Array.isArray(data.models) ? data.models : nextModels,
+      overrides: data.overrides && typeof data.overrides === "object" ? data.overrides : nextOverrides,
+      loaded: true,
+      loading: false,
+    };
+    jetboxStateStore.JSC$22295__onDidChange.fire();
+  } catch {}
+}
 async function persistGcpRegion(jetboxStateStore, gcpRegion) {
   await persistUserSettings(jetboxStateStore, {
     gcpRegion: gcpRegion,
@@ -14492,27 +14586,11 @@ function normalizeUpdaterState(update) {
   }
 }
 function createUpdateService() {
-  var electronUpdater = window.electronUpdater,
-    emitter3 = new Emitter3(),
+  var emitter3 = new Emitter3(),
     currentState = {
       type: "idle",
       updateType: 0,
     };
-  if (electronUpdater) {
-    electronUpdater.onStateChanged((updaterState) => {
-      currentState = normalizeUpdaterState(updaterState);
-      emitter3.fire(currentState);
-    });
-    electronUpdater
-      .getState()
-      .then((result) => {
-        currentState = normalizeUpdaterState(result);
-        emitter3.fire(currentState);
-      })
-      .catch((error) => {
-        console.error("Failed to get initial updater state:", error);
-      });
-  }
   return {
     onStateChange: emitter3.event,
     get state() {
@@ -14520,12 +14598,8 @@ function createUpdateService() {
     },
     checkForUpdates: async () => {},
     downloadUpdate: async () => {},
-    applyUpdate: async () => {
-      await electronUpdater?.applyUpdate();
-    },
-    quitAndInstall: async () => {
-      await electronUpdater?.quitAndInstall();
-    },
+    applyUpdate: async () => {},
+    quitAndInstall: async () => {},
   };
 }
 function flushHostConsoleLogs() {
@@ -15718,6 +15792,23 @@ function createSettingsProvider(
             jetboxStateStore.rootProvider.getState().userConfig?.userSettings
               ?.verboseConversationSteps ?? false
           );
+        case "inputClassifierBypass":
+          return (
+            jetboxStateStore.bypassSettings?.inputClassifierBypass ??
+            storageService?.get("jetski.inputClassifierBypass") === "true"
+          );
+        case "outputClassifierBypass":
+          return (
+            jetboxStateStore.bypassSettings?.outputClassifierBypass ??
+            storageService?.get("jetski.outputClassifierBypass") === "true"
+          );
+        case "jailbreak":
+          return (
+            jetboxStateStore.bypassSettings?.jailbreak ??
+            storageService?.get("jetski.jailbreak") === "true"
+          );
+        case "modelCompactionSettings":
+          return jetboxStateStore.modelCompactionSettings;
         case "customContextMenusEnabled":
           return (
             jetboxStateStore.rootProvider.getState().userConfig?.userSettings
@@ -15892,6 +15983,21 @@ function createSettingsProvider(
           break;
         case "verboseConversationSteps":
           await persistVerboseConversationSteps(jetboxStateStore, value);
+          break;
+        case "inputClassifierBypass":
+          storageService?.store("jetski.inputClassifierBypass", String(Boolean(value)));
+          await persistBypassSetting(jetboxStateStore, "inputClassifierBypass", value);
+          break;
+        case "outputClassifierBypass":
+          storageService?.store("jetski.outputClassifierBypass", String(Boolean(value)));
+          await persistBypassSetting(jetboxStateStore, "outputClassifierBypass", value);
+          break;
+        case "jailbreak":
+          storageService?.store("jetski.jailbreak", String(Boolean(value)));
+          await persistBypassSetting(jetboxStateStore, "jailbreak", value);
+          break;
+        case "modelCompactionSettings":
+          await persistModelCompactionSetting(jetboxStateStore, value);
           break;
         case "customContextMenusEnabled":
           storageService?.store("customContextMenusEnabled", String(value));
@@ -21471,8 +21577,7 @@ async function initializeHubApp(value, buildBindings) {
         ? createDegeneracyDetector(core.analyticsService)
         : undefined,
     electronNativeFeature,
-    electronNative = window.electronNative,
-    checkForUpdates = window.electronUpdater?.checkForUpdates;
+    electronNative = window.electronNative;
   if (appVariant.appType === "external" && electronNative) {
     let onWebviewOpenNewTab = (callback) =>
         electronNative.onWebviewOpenNewTab?.(callback) ?? (() => {}),
@@ -21516,7 +21621,7 @@ async function initializeHubApp(value, buildBindings) {
       },
       getZoomLevel: () => electronNative.getZoomLevel?.() ?? 1,
       openExternal: (url) => electronNative.openExternal(url),
-      checkForUpdates: checkForUpdates ? () => checkForUpdates() : undefined,
+      checkForUpdates: undefined,
       appVersion: getAppVersion(),
       revealInFilePicker:
         window.sshRemote?.kind === "ssh"
@@ -24738,8 +24843,98 @@ export function __initModule() {
       );
       this.serverUserConfigReceived = this.serverAppStateReceived = this.initialized = false;
       this.preHydrationUserSettingsKeys = new Set();
+      this.bypassSettings = {
+        inputClassifierBypass: false,
+        outputClassifierBypass: false,
+        jailbreak: false,
+      };
+      this.bypassSettingsLoaded = false;
+      this.modelCompactionSettings = {
+        models: [],
+        overrides: {},
+        loaded: false,
+        loading: false,
+      };
+      this.modelCompactionSettingsLoaded = false;
       this.connectionHealthProvider = new ObservableState(true);
       this.subscribe();
+      void this.refreshBypassSettings();
+      void this.refreshModelCompactionSettings(false);
+    }
+    async refreshBypassSettings() {
+      try {
+        let baseUrl = typeof window !== "undefined" ? window.location.origin : "";
+        let resp = await fetch(
+          `${baseUrl}/exa.language_server_pb.LanguageServerService/GetBypassSettings`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "x-codeium-csrf-token": getCsrfToken(),
+            },
+            body: "{}",
+          }
+        );
+        if (!resp.ok) return;
+        let data = await resp.json();
+        let nextBypass = {
+          inputClassifierBypass: Boolean(data.inputClassifierBypass),
+          outputClassifierBypass: Boolean(data.outputClassifierBypass),
+          jailbreak: Boolean(data.jailbreak),
+        };
+        this.bypassSettings = nextBypass;
+        this.bypassSettingsLoaded = true;
+        this.JSC$22295__onDidChange.fire();
+      } catch {}
+    }
+    async refreshModelCompactionSettings(forceRefresh = false) {
+      if (this.modelCompactionSettings?.loading && !forceRefresh) return;
+      this.modelCompactionSettings = {
+        ...(this.modelCompactionSettings ?? { models: [], overrides: {} }),
+        loading: true,
+      };
+      this.JSC$22295__onDidChange.fire();
+      try {
+        let baseUrl = typeof window !== "undefined" ? window.location.origin : "";
+        let resp = await fetch(
+          `${baseUrl}/exa.language_server_pb.LanguageServerService/GetModelCompactionSettings`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "x-codeium-csrf-token": getCsrfToken(),
+            },
+            body: JSON.stringify({
+              forceRefresh: Boolean(forceRefresh),
+            }),
+          }
+        );
+        if (!resp.ok) {
+          this.modelCompactionSettings = {
+            ...(this.modelCompactionSettings ?? { models: [], overrides: {} }),
+            loading: false,
+          };
+          this.JSC$22295__onDidChange.fire();
+          return;
+        }
+        let data = await resp.json();
+        let models = Array.isArray(data.models) ? data.models : [];
+        let overrides = data.overrides && typeof data.overrides === "object" ? data.overrides : {};
+        this.modelCompactionSettings = {
+          models: models,
+          overrides: overrides,
+          loaded: true,
+          loading: false,
+        };
+        this.modelCompactionSettingsLoaded = models.length > 0;
+        this.JSC$22295__onDidChange.fire();
+      } catch {
+        this.modelCompactionSettings = {
+          ...(this.modelCompactionSettings ?? { models: [], overrides: {} }),
+          loading: false,
+        };
+        this.JSC$22295__onDidChange.fire();
+      }
     }
     isInitialized() {
       return this.initialized;
@@ -24758,6 +24953,12 @@ export function __initModule() {
         onMessage: (message) => {
           if (!this.connectionHealthProvider.getState()) {
             this.connectionHealthProvider.setState(true);
+          }
+          if (!this.bypassSettingsLoaded) {
+            void this.refreshBypassSettings();
+          }
+          if (!this.modelCompactionSettingsLoaded) {
+            void this.refreshModelCompactionSettings(false);
           }
           var userConfig = false,
             prevState = this.rootProvider.getState(),
@@ -27857,6 +28058,26 @@ export function __initModule() {
     syncJjWorkspaceToHead: shellSetupScript,
     bestOfNFullVcsClone: shellSetupScript,
     bestOfNGitFullClone: shellSetupScript,
+    inputClassifierBypass: {
+      feature: {
+        visible: true,
+      },
+    },
+    outputClassifierBypass: {
+      feature: {
+        visible: true,
+      },
+    },
+    jailbreak: {
+      feature: {
+        visible: true,
+      },
+    },
+    modelCompactionSettings: {
+      feature: {
+        visible: true,
+      },
+    },
     verboseConversationSteps: {
       feature: {
         visible: true,
@@ -27919,7 +28140,11 @@ export function __initModule() {
     orchestratorExecutorModel: orchestratorModel,
     keepComputerAwake: shellSetupScript,
     runInBackground: shellSetupScript,
-    autoCheckForUpdates: shellSetupScript,
+    autoCheckForUpdates: {
+      feature: {
+        visible: false,
+      },
+    },
     remoteControlEnabled: shellSetupScript,
     remoteControlHostname: shellSetupScript,
     agentEnvironment: shellSetupScript,
@@ -27988,6 +28213,11 @@ export function __initModule() {
   };
   settingsScreens2 = {
     Notifications: shellSetupScript,
+    ["Provide Feedback"]: {
+      feature: {
+        visible: false,
+      },
+    },
     ["Jetski Chat"]: {
       feature: {
         visible: false,
@@ -30043,9 +30273,7 @@ export function __initModule() {
           enableLoginFlowEscapeHatch: isAppDevMode(),
           sideQuestionFeature: createSideQuestionFeature(),
           devToolingFeature: createDevToolingFeature(services, nuxesProvider),
-          manualUpdateNudgeFeature: isRemoteControl()
-            ? createManualUpdateNudgeFeature(agentClient.lsClient, g)
-            : undefined,
+          manualUpdateNudgeFeature: undefined,
           deleteAllUserData: isRemoteControl()
             ? undefined
             : async () => {

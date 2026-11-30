@@ -2,8 +2,7 @@ import { MenuItem, Menu, shell, app } from "electron";
 import * as path from "path";
 import { getActiveLsPort } from "./authBootstrap";
 import { WINDOW_ORIGIN } from "./constants";
-import { resolveCurrentHubUrl, createWindow, isMacOS } from "./utils";
-import { MenuUpdateStep, updateActions } from "./updater";
+import { resolveCurrentHubUrl, createWindow } from "./utils";
 import { isWslAvailable, listWslDistros, getActiveWslDistro, persistWslDistro, WSL_STATE_FILE } from "./wsl";
 import { configureDebugConsoleMenu } from "./debugConsole";
 import { applyHubWindowZoom, resolveTargetHubWindow } from "./hubZoom";
@@ -127,20 +126,6 @@ export function setupApplicationMenu(url) {
             createWindow(targetUrl, undefined, { cascade: true });
         },
     }));
-    // Add "Check for Updates" to the application menu on macOS.
-    if (isMacOS()) {
-        const appSubmenu = menu.items[0]?.submenu;
-        if (appSubmenu) {
-            appSubmenu.insert(1, new MenuItem({
-                id: 'check-for-updates',
-                label: MenuUpdateStep.CheckForUpdates,
-                click: (menuItem) => {
-                    const action = updateActions[menuItem.label];
-                    action?.();
-                },
-            }));
-        }
-    }
     // Adds Docs to the Help menu.
     addItemToSubmenu(menu, 'Help', 0, new MenuItem({
         label: 'Docs',

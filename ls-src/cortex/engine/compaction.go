@@ -70,22 +70,34 @@ func byteApproxTokens(byteLen int) int {
 	return (byteLen + 2) / 3
 }
 
-// resolveCompactionPolicy computes the effective context window and compaction threshold
-// for model, mirroring utils.GetCheckpointConfig (@0x1419c6f80),
-// GetDefaultCheckpointConfigForModel (@0x1419c6c00), and ClampCheckpointConfigForModelInfo (@0x1419c7980).
-func (m *Manager) resolveCompactionPolicy(model commonpb.Model) CompactionPolicy {
-	info, _ := model_config.GetModelInfoFromKey(model)
+// ComputeDefaultCompactionPolicy computes the default context window limits and
+// auto-compaction threshold for a model without user overrides, mirroring
+// official utils.GetCheckpointConfig (@0x1419c6f80), GetDefaultCheckpointConfigForModel
+// (@0x1419c6c00), and ClampCheckpointConfigForModelInfo (@0x1419c7980).
+func ComputeDefaultCompactionPolicy(info *commonpb.ModelInfo, model commonpb.Model) CompactionPolicy {
+	if info == nil && model != commonpb.Model_MODEL_UNSPECIFIED {
+		info, _ = model_config.GetModelInfoFromKey(model)
+	}
 	maxCtx := int(info.GetMaxTokens())
 	maxOut := int(info.GetMaxOutputTokens())
 
-	modelName := model.String()
-	isClaude := model_config.InferAPIProviderFromModelName(modelName) == commonpb.APIProvider_API_PROVIDER_ANTHROPIC_VERTEX ||
-		model_config.InferAPIProviderFromModelName(info.GetModelName()) == commonpb.APIProvider_API_PROVIDER_ANTHROPIC_VERTEX ||
-		strings.Contains(strings.ToUpper(modelName), "CLAUDE")
-	isGeminiOrOpenAI := !isClaude && (model_config.IsGeminiTarget(info, modelName) ||
+	enumName := model.String()
+	wireName := info.GetModelName()
+	upperEnum := strings.ToUpper(enumName)
+	upperWire := strings.ToUpper(wireName)
+
+	isClaude := model_config.InferAPIProviderFromModelName(enumName) == commonpb.APIProvider_API_PROVIDER_ANTHROPIC_VERTEX ||
+		model_config.InferAPIProviderFromModelName(wireName) == commonpb.APIProvider_API_PROVIDER_ANTHROPIC_VERTEX ||
+		info.GetApiProvider() == commonpb.APIProvider_API_PROVIDER_ANTHROPIC_VERTEX ||
+		strings.Contains(upperEnum, "CLAUDE") ||
+		strings.Contains(upperWire, "CLAUDE")
+	isGeminiOrOpenAI := !isClaude && (model_config.IsGeminiTarget(info, enumName) ||
+		model_config.InferAPIProviderFromModelName(wireName) == commonpb.APIProvider_API_PROVIDER_OPENAI_VERTEX ||
 		info.GetApiProvider() == commonpb.APIProvider_API_PROVIDER_OPENAI_VERTEX ||
-		strings.Contains(strings.ToUpper(modelName), "GEMINI") ||
-		strings.Contains(strings.ToUpper(modelName), "GPT"))
+		strings.Contains(upperEnum, "GEMINI") ||
+		strings.Contains(upperWire, "GEMINI") ||
+		strings.Contains(upperEnum, "GPT") ||
+		strings.Contains(upperWire, "GPT"))
 
 	if maxCtx <= 0 {
 		switch {
@@ -128,15 +140,6 @@ func (m *Manager) resolveCompactionPolicy(model commonpb.Model) CompactionPolicy
 		threshold = defaultCompactionThresholdTokens
 	}
 
-	// Explicit ManagerConfig or environment overrides always take precedence.
-	if m != nil && m.cfg.CompactionThresholdTokens > 0 {
-		threshold = m.cfg.CompactionThresholdTokens
-	} else if raw := strings.TrimSpace(os.Getenv("AGY_COMPACTION_THRESHOLD_TOKENS")); raw != "" {
-		if n, err := strconv.Atoi(raw); err == nil && n > 0 {
-			threshold = n
-		}
-	}
-
 	cpMaxOut := defaultCheckpointMaxOutputTokens
 	if maxOut > 0 && maxOut < cpMaxOut {
 		cpMaxOut = maxOut
@@ -150,6 +153,47 @@ func (m *Manager) resolveCompactionPolicy(model commonpb.Model) CompactionPolicy
 		MaxUserRequests:           defaultCheckpointMaxUserRequests,
 		MaxUserRequestBytes:       defaultCheckpointMaxUserReqBytes,
 	}
+}
+
+// ApplyCompactionThresholdOverride applies a user-configured auto-compaction
+// threshold override (when > 0) to a base CompactionPolicy, clamping only to
+// the model's maximum context window so users can configure high thresholds
+// (e.g. 800k-900k on 1M models) regardless of maxOutputTokens reserve.
+func ApplyCompactionThresholdOverride(policy CompactionPolicy, overrideTokens int) CompactionPolicy {
+	if overrideTokens <= 0 {
+		return policy
+	}
+	if policy.MaxContextTokens > 0 && overrideTokens > policy.MaxContextTokens {
+		overrideTokens = policy.MaxContextTokens
+	}
+	policy.ThresholdTokens = overrideTokens
+	return policy
+}
+
+// resolveCompactionPolicy computes the effective context window and compaction threshold
+// for model, applying per-model overrides, ManagerConfig, or environment overrides in order.
+func (m *Manager) resolveCompactionPolicy(model commonpb.Model) CompactionPolicy {
+	info, _ := model_config.GetModelInfoFromKey(model)
+	policy := ComputeDefaultCompactionPolicy(info, model)
+
+	// Precedence:
+	// 1. Per-model user override (Settings -> Models)
+	// 2. Explicit ManagerConfig.CompactionThresholdTokens
+	// 3. AGY_COMPACTION_THRESHOLD_TOKENS environment variable
+	// 4. Computed model default
+	if m != nil && m.cfg.CompactionThresholdResolver != nil {
+		if custom := m.cfg.CompactionThresholdResolver(model, info.GetModelName()); custom > 0 {
+			return ApplyCompactionThresholdOverride(policy, custom)
+		}
+	}
+	if m != nil && m.cfg.CompactionThresholdTokens > 0 {
+		policy.ThresholdTokens = m.cfg.CompactionThresholdTokens
+	} else if raw := strings.TrimSpace(os.Getenv("AGY_COMPACTION_THRESHOLD_TOKENS")); raw != "" {
+		if n, err := strconv.Atoi(raw); err == nil && n > 0 {
+			policy.ThresholdTokens = n
+		}
+	}
+	return policy
 }
 
 func (m *Manager) compactionThresholdTokens() int {
@@ -652,6 +696,12 @@ func (m *Manager) createCheckpointStep(
 			!aggressiveShrink &&
 			promptTokensBefore+summaryPromptTokens+int(cpMaxOut) < policy.MaxContextTokens
 
+		if m != nil {
+			inBypass, outBypass, jailbreak := m.bypassSettings()
+			promptCfg.InputClassifierBypass = inBypass
+			promptCfg.Jailbreak = jailbreak
+			promptCfg.OutputClassifierBypass = outBypass
+		}
 		if canUseCachePrefix {
 			req := chatconverters.BuildConversationCheckpointRequest(promptCfg, steps, extraFocus, cpMaxOut)
 			raw, gotTools, err := m.runCheckpointModelCall(ctx, req)
@@ -744,12 +794,13 @@ func appendCheckpointStepLocked(
 	now := time.Now()
 	idx := len(conv.Steps)
 	step := chatconverters.TrajectoryStep{
-		Index:       idx,
-		Kind:        chatconverters.StepCheckpoint,
-		CreatedAt:   now,
-		ViewableAt:  now,
-		CompletedAt: now,
-		Checkpoint:  cp,
+		Index:          idx,
+		Kind:           chatconverters.StepCheckpoint,
+		CreatedAt:      now,
+		ViewableAt:     now,
+		CompletedAt:    now,
+		BypassFileName: chatconverters.NewBypassFileName("cp", idx),
+		Checkpoint:     cp,
 	}
 	chatTok := estimateSingleStepTokens(step)
 	estAfter := sysTokens + toolTokens + chatTok

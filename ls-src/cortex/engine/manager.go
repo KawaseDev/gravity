@@ -37,7 +37,82 @@ const (
 	StatusIdle           = "CASCADE_RUN_STATUS_IDLE"
 	StatusRunning        = "CASCADE_RUN_STATUS_RUNNING"
 	StatusWaitingForUser = "CASCADE_RUN_STATUS_WAITING_FOR_USER"
+
+	maxOutputClassifierRetries = 8
+	outputClassifierRetryDelay = 150 * time.Millisecond
+	outputClassifierTextMarker = "blocked by gemini's filters"
 )
+
+func (m *Manager) bypassSettings() (inputBypass, outputBypass, jailbreak bool) {
+	if m == nil || m.cfg.BypassSettingsFn == nil {
+		return false, false, false
+	}
+	return m.cfg.BypassSettingsFn()
+}
+
+func isOutputClassifierTriggered(text string, stopReason commonpb.StopReason, stopMsg string, err error) bool {
+	if stopReason == commonpb.StopReason_STOP_REASON_CONTENT_FILTER {
+		return true
+	}
+	check := func(s string) bool {
+		if s == "" {
+			return false
+		}
+		ls := strings.ToLower(s)
+		return strings.Contains(ls, outputClassifierTextMarker) ||
+			strings.Contains(ls, "stop_reason_content_filter") ||
+			strings.Contains(ls, "prohibited_content") ||
+			strings.Contains(ls, "model_armor")
+	}
+	if check(text) || check(stopMsg) {
+		return true
+	}
+	if err != nil && check(err.Error()) {
+		return true
+	}
+	return false
+}
+
+func couldBeOutputClassifierPrefix(accumulated string) bool {
+	trimmed := strings.ToLower(strings.TrimSpace(accumulated))
+	if trimmed == "" || len(trimmed) >= 60 {
+		return false
+	}
+	const fullPrefix = "this request was blocked by gemini's filters."
+	return strings.HasPrefix(fullPrefix, trimmed)
+}
+
+func sleepWithContext(ctx context.Context, d time.Duration) bool {
+	if d <= 0 {
+		return ctx.Err() == nil
+	}
+	timer := time.NewTimer(d)
+	defer timer.Stop()
+	select {
+	case <-ctx.Done():
+		return false
+	case <-timer.C:
+		return true
+	}
+}
+
+func (m *Manager) markOutputClassifierBlocked(conv *Conversation, replyStepIdx int) {
+	nowBlocked := time.Now()
+	m.mu.Lock()
+	if replyStepIdx < len(conv.Steps) {
+		conv.Steps[replyStepIdx].Kind = chatconverters.StepClassifierBlocked
+		conv.Steps[replyStepIdx].Thinking = ""
+		conv.Steps[replyStepIdx].ThinkingSignature = nil
+		conv.Steps[replyStepIdx].ThinkingDurationMs = 0
+		conv.Steps[replyStepIdx].ResponseText = "Output classifier triggered"
+		conv.Steps[replyStepIdx].ToolCalls = nil
+		conv.Steps[replyStepIdx].CompletedAt = nowBlocked
+		conv.UpdatedAt = nowBlocked.UTC().Format(time.RFC3339)
+	}
+	m.mu.Unlock()
+	m.saveConversation(conv)
+	m.broadcastConversation(conv)
+}
 
 // TurnInfo tracks each user turn's starting step index (matching frontend turnsUpdate).
 type TurnInfo struct {
@@ -84,7 +159,7 @@ type Conversation struct {
 	Turns              []TurnInfo                      `json:"turns,omitempty"`
 	Steps              []chatconverters.TrajectoryStep `json:"steps,omitempty"`
 	FileDiffs          []localtools.FileDiff           `json:"fileDiffs,omitempty"`
-	ACLsWritten             bool                            `json:"aclsWritten,omitempty"`
+	ACLsWritten        bool                            `json:"aclsWritten,omitempty"`
 	TurnCounter             int                             `json:"turnCounter,omitempty"`
 	MaxGeneratorInvocations int32                           `json:"maxGeneratorInvocations,omitempty"`
 	RequireApproval         bool                            `json:"requireApproval,omitempty"`
@@ -128,6 +203,9 @@ type ManagerConfig struct {
 	BrowserBroker             *browser.Broker
 	EnableSwarmTools          bool
 	CompactionThresholdTokens int
+	// CompactionThresholdResolver returns an optional per-model auto-compaction
+	// threshold override in tokens (<= 0 means use the computed model default).
+	CompactionThresholdResolver func(model commonpb.Model, modelName string) int
 	// MaxGeneratorInvocations caps generator invocations per turn when > 0.
 	// Values <= 0 mean unlimited, matching official defaultConversationalCascadeConfig
 	// (@0x141a348b7: -1) and NewMaxGeneratorInvocationsHook.func1 (@0x1423a7600).
@@ -142,6 +220,7 @@ type ManagerConfig struct {
 	ListPluginAccountsFn      func(ctx context.Context) (string, error)
 	GetEffectivePermissionsFn func(projectID string) (globalPreset, projectPreset permissions.Preset, globalGrants, projectGrants permissions.Grants)
 	PersistPermissionGrantsFn func(scope cortexpb.PermissionScope, projectID string, grants permissions.Grants)
+	BypassSettingsFn          func() (inputBypass, outputBypass, jailbreak bool)
 	OnTurnComplete            func(ctx context.Context, conv *Conversation, err error)
 }
 
@@ -1157,7 +1236,13 @@ func (m *Manager) runAgentLoop(ctx context.Context, conv *Conversation, runGen u
 			m.broadcastConversation(conv)
 		}
 
-		for overflowAttempt := 0; !skipGeneration && overflowAttempt <= maxReactiveOverflowRetries; overflowAttempt++ {
+		classifierAttempts := 0
+		for overflowAttempt := 0; !skipGeneration && overflowAttempt <= maxReactiveOverflowRetries; {
+			inBypass, outBypass, jailbreak := m.bypassSettings()
+			promptCfg.InputClassifierBypass = inBypass
+			promptCfg.Jailbreak = jailbreak
+			promptCfg.OutputClassifierBypass = outBypass
+
 			m.mu.Lock()
 			stepsSnapshot = append([]chatconverters.TrajectoryStep(nil), conv.Steps...)
 			lastStepIdx := len(stepsSnapshot) - 1
@@ -1188,6 +1273,19 @@ func (m *Manager) runAgentLoop(ctx context.Context, conv *Conversation, runGen u
 
 			stream, err := m.cfg.ModelAPI.Generate(ctx, mreq)
 			if err != nil {
+				if outBypass && isOutputClassifierTriggered("", 0, "", err) {
+					m.markOutputClassifierBlocked(conv, replyStepIdx)
+					if classifierAttempts < maxOutputClassifierRetries {
+						classifierAttempts++
+						if !sleepWithContext(ctx, outputClassifierRetryDelay) {
+							finalErr = context.Canceled
+							return
+						}
+						continue
+					}
+					finalErr = err
+					return
+				}
 				if isContextOverflowError(err) && overflowAttempt < maxReactiveOverflowRetries {
 					log.Warningf("reactive compaction triggered for %s (attempt %d): %v", conv.ID, overflowAttempt+1, err)
 					m.mu.Lock()
@@ -1207,6 +1305,7 @@ func (m *Manager) runAgentLoop(ctx context.Context, conv *Conversation, runGen u
 					m.mu.Unlock()
 					m.saveConversation(conv)
 					m.broadcastConversation(conv)
+					overflowAttempt++
 					continue
 				}
 				finalErr = err
@@ -1237,6 +1336,9 @@ func (m *Manager) runAgentLoop(ctx context.Context, conv *Conversation, runGen u
 			var thinkingStart time.Time
 			var thinkingDurationMs int64
 			var latestUsage *commonpb.ModelUsageStats
+			var lastStopReason commonpb.StopReason
+			var lastStopMessage string
+			classifierHitDuringStream := false
 
 			finalizeThinkingDuration := func() {
 				if thinkingBuf.Len() > 0 && thinkingDurationMs == 0 && !thinkingStart.IsZero() {
@@ -1255,6 +1357,12 @@ func (m *Manager) runAgentLoop(ctx context.Context, conv *Conversation, runGen u
 				}
 				if chunk.Usage != nil {
 					latestUsage = chunk.Usage
+				}
+				if chunk.StopReason != commonpb.StopReason_STOP_REASON_UNSPECIFIED {
+					lastStopReason = chunk.StopReason
+				}
+				if chunk.StopMessage != "" {
+					lastStopMessage = chunk.StopMessage
 				}
 				if chunk.DeltaThinking != "" {
 					if thinkingStart.IsZero() {
@@ -1284,11 +1392,18 @@ func (m *Manager) runAgentLoop(ctx context.Context, conv *Conversation, runGen u
 					}
 				}
 
+				if outBypass && isOutputClassifierTriggered(textBuf.String(), lastStopReason, lastStopMessage, nil) {
+					classifierHitDuringStream = true
+					break
+				}
+
 				m.mu.Lock()
 				if ctx.Err() == nil && replyStepIdx < len(conv.Steps) {
 					conv.Steps[replyStepIdx].Thinking = thinkingBuf.String()
 					conv.Steps[replyStepIdx].ThinkingDurationMs = thinkingDurationMs
-					conv.Steps[replyStepIdx].ResponseText = textBuf.String()
+					if !outBypass || !couldBeOutputClassifierPrefix(textBuf.String()) {
+						conv.Steps[replyStepIdx].ResponseText = textBuf.String()
+					}
 					conv.Steps[replyStepIdx].ThinkingSignature = sigBytes
 					conv.Steps[replyStepIdx].ToolCalls = append([]chatconverters.ToolCallRecord(nil), toolCalls...)
 					conv.UpdatedAt = time.Now().UTC().Format(time.RFC3339)
@@ -1301,6 +1416,26 @@ func (m *Manager) runAgentLoop(ctx context.Context, conv *Conversation, runGen u
 			streamErr := stream.Err()
 			_ = stream.Close()
 			finalizeThinkingDuration()
+
+			if outBypass && (classifierHitDuringStream || isOutputClassifierTriggered(textBuf.String(), lastStopReason, lastStopMessage, streamErr)) {
+				textBuf.Reset()
+				toolCalls = nil
+				m.markOutputClassifierBlocked(conv, replyStepIdx)
+				if classifierAttempts < maxOutputClassifierRetries {
+					classifierAttempts++
+					if !sleepWithContext(ctx, outputClassifierRetryDelay) {
+						finalErr = context.Canceled
+						return
+					}
+					continue
+				}
+				if streamErr != nil {
+					finalErr = streamErr
+				} else {
+					finalErr = errors.New("output classifier triggered repeatedly")
+				}
+				return
+			}
 
 			if streamErr != nil && textBuf.Len() == 0 && len(toolCalls) == 0 &&
 				isContextOverflowError(streamErr) && overflowAttempt < maxReactiveOverflowRetries {
@@ -1322,11 +1457,13 @@ func (m *Manager) runAgentLoop(ctx context.Context, conv *Conversation, runGen u
 				m.mu.Unlock()
 				m.saveConversation(conv)
 				m.broadcastConversation(conv)
+				overflowAttempt++
 				continue
 			}
 
 			m.mu.Lock()
 			if replyStepIdx < len(conv.Steps) {
+				conv.Steps[replyStepIdx].ResponseText = textBuf.String()
 				conv.Steps[replyStepIdx].ThinkingDurationMs = thinkingDurationMs
 				conv.Steps[replyStepIdx].CompletedAt = time.Now()
 			}

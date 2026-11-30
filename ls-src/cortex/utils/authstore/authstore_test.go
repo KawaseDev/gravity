@@ -373,7 +373,7 @@ func TestOverflowStoreMigrationAndFallback(t *testing.T) {
 	mk := newMockKeyring()
 	cfgDir := setupIsolatedEnv(t, mk)
 
-	overflowPath := filepath.Join(cfgDir, "antigravity", "plugin-secrets.json")
+	overflowPath := filepath.Join(cfgDir, "gravity", "plugin-secrets.json")
 	fs := NewFileStore(overflowPath)
 	ov := overflowStore{primary: pluginKeychain{}, overflow: fs}
 
@@ -466,7 +466,7 @@ func TestKeychainAvailableAndNewPluginAuthStoreFallback(t *testing.T) {
 		if !ok {
 			t.Fatalf("expected *fileStore fallback, got %T", s)
 		}
-		wantPath := filepath.Join(cfgDir, "antigravity", "plugin-secrets.json")
+		wantPath := filepath.Join(cfgDir, "gravity", "plugin-secrets.json")
 		if fs.path != wantPath {
 			t.Errorf("fallback path = %q, want %q", fs.path, wantPath)
 		}
@@ -542,7 +542,7 @@ func TestKeychainAvailableAndNewPluginAuthStoreFallback(t *testing.T) {
 
 func TestUserScopeResolutionAndPersistence(t *testing.T) {
 	cfgDir := setupIsolatedEnv(t, newMockKeyring())
-	scopePath := filepath.Join(cfgDir, "antigravity", "credential-user-scope")
+	scopePath := filepath.Join(cfgDir, "gravity", "credential-user-scope")
 
 	// Exact scopeForUserID format check.
 	if got := scopeForUserID(""); got != "" {

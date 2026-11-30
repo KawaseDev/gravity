@@ -676,6 +676,14 @@ func (s *Server) dispatchRPC(w http.ResponseWriter, r *http.Request, method stri
 		st := s.buildJetboxStateMessageLocked()
 		s.rt.mu.RUnlock()
 		writeUnaryJSON(w, wp, map[string]any{"userConfig": st["userConfig"]})
+	case "GetBypassSettings":
+		s.handleGetBypassSettings(w, wp)
+	case "SetBypassSettings":
+		s.handleSetBypassSettings(w, wp, reqMap)
+	case "GetModelCompactionSettings":
+		s.handleGetModelCompactionSettings(ctx, w, wp, reqMap)
+	case "SetModelCompactionSettings":
+		s.handleSetModelCompactionSettings(ctx, w, wp, reqMap)
 	case "ListProjects":
 		s.rt.mu.RLock()
 		ids := make([]string, 0, len(s.rt.projects))
@@ -1170,6 +1178,64 @@ func (s *Server) handleJetboxSubscribeToState(w http.ResponseWriter, r *http.Req
 			return
 		}
 	}
+}
+
+func (s *Server) bypassSettings() (inputBypass, outputBypass, jailbreak bool) {
+	if s == nil || s.rt == nil {
+		return false, false, false
+	}
+	s.rt.mu.RLock()
+	defer s.rt.mu.RUnlock()
+	in, _ := s.rt.userSettings["inputClassifierBypass"].(bool)
+	out, _ := s.rt.userSettings["outputClassifierBypass"].(bool)
+	jb, _ := s.rt.userSettings["jailbreak"].(bool)
+	return in, out, jb
+}
+
+func (s *Server) handleGetBypassSettings(w http.ResponseWriter, wp wireProtocol) {
+	in, out, jb := s.bypassSettings()
+	writeUnaryJSON(w, wp, map[string]any{
+		"inputClassifierBypass":  in,
+		"outputClassifierBypass": out,
+		"jailbreak":              jb,
+	})
+}
+
+func (s *Server) handleSetBypassSettings(w http.ResponseWriter, wp wireProtocol, reqMap map[string]any) {
+	s.rt.mu.Lock()
+	if s.rt.userSettings == nil {
+		s.rt.userSettings = make(map[string]any)
+	}
+	if v, ok := reqMap["inputClassifierBypass"].(bool); ok {
+		s.rt.userSettings["inputClassifierBypass"] = v
+	}
+	if v, ok := reqMap["outputClassifierBypass"].(bool); ok {
+		s.rt.userSettings["outputClassifierBypass"] = v
+	}
+	if v, ok := reqMap["jailbreak"].(bool); ok {
+		s.rt.userSettings["jailbreak"] = v
+	}
+	s.savePersistedJetboxStateLocked()
+	in, _ := s.rt.userSettings["inputClassifierBypass"].(bool)
+	out, _ := s.rt.userSettings["outputClassifierBypass"].(bool)
+	jb, _ := s.rt.userSettings["jailbreak"].(bool)
+	msg := s.buildJetboxStateMessageLocked()
+	subs := make([]chan map[string]any, 0, len(s.rt.stateSubs))
+	for ch := range s.rt.stateSubs {
+		subs = append(subs, ch)
+	}
+	s.rt.mu.Unlock()
+	for _, ch := range subs {
+		select {
+		case ch <- msg:
+		default:
+		}
+	}
+	writeUnaryJSON(w, wp, map[string]any{
+		"inputClassifierBypass":  in,
+		"outputClassifierBypass": out,
+		"jailbreak":              jb,
+	})
 }
 
 func (s *Server) handleJetboxWriteState(w http.ResponseWriter, wp wireProtocol, reqMap map[string]any) {
@@ -2107,7 +2173,7 @@ func (s *Server) handleServeStaticArtifact(w http.ResponseWriter, r *http.Reques
 			brainRoots = append(brainRoots, filepath.Join(s.rt.resolvedAppDataDir, "brain"))
 		}
 		if s.rt.resolvedGeminiDir != "" {
-			altBrain := filepath.Join(s.rt.resolvedGeminiDir, "antigravity", "brain")
+			altBrain := filepath.Join(s.rt.resolvedGeminiDir, "gravity", "brain")
 			if len(brainRoots) == 0 || !strings.EqualFold(brainRoots[0], altBrain) {
 				brainRoots = append(brainRoots, altBrain)
 			}
@@ -2169,7 +2235,7 @@ func (s *Server) serveStaticSPA(w http.ResponseWriter, r *http.Request, distDir 
 		appCfg, _ := json.Marshal(map[string]any{
 			"csrfToken":                       csrf,
 			"requireAuthenticatedUiBootstrap": requireBootstrap,
-			"productName":                     "antigravity",
+			"productName":                     "gravity",
 			"appVersion":                      metadata_provider.SafeGetMetadata().GetIdeVersion(),
 			"releaseChannel":                  s.releaseChannel(),
 			"devMode":                         s.config != nil && s.config.DevMode,

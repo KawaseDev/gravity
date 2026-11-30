@@ -305,6 +305,7 @@ import {
   SettingsErrorCard,
   SearchInput,
   BrowserSettingsPage,
+  BypassSettingsPage,
   ConsoleTelemetrySection,
   AccountSettingsNavItem,
   CollapsibleSettingsSection,
@@ -8080,6 +8081,8 @@ function renderSettingsScreen(screen, isActive = true) {
       return <CustomizationsSettingsPage />;
     case "Browser":
       return <BrowserSettingsPage />;
+    case "Bypass":
+      return <BypassSettingsPage />;
     case "App":
       return <ApplicationSettingsPage />;
     case "Shortcuts":
@@ -14647,8 +14650,345 @@ export function __initModule() {
       [dispatch, context]
     );
   };
+  const ONE_MILLION_COMPACTION_PRESETS = [500000, 700000, 800000, 850000, 900000];
+  const SMALL_MODEL_COMPACTION_PRESETS = [64000, 100000, 128000, 160000, 180000, 256000, 500000];
+  const formatCompactCompactionTokens = (n) => {
+    var value = Number(n);
+    if (!Number.isFinite(value) || value <= 0) return "0";
+    if (value < 1000) return String(Math.round(value));
+    if (value < 10000) return `${(value / 1000).toFixed(1).replace(/\.0$/, "")}k`;
+    if (value < 999500) return `${Math.round(value / 1000)}k`;
+    var millions = value / 1000000;
+    var rounded = Math.round(millions * 10) / 10;
+    return `${rounded % 1 === 0 ? rounded.toFixed(0) : rounded.toFixed(1)}M`;
+  };
+  const formatExactTokenCount = (n) => {
+    var value = Number(n);
+    if (!Number.isFinite(value) || value <= 0) return "0";
+    return Math.round(value).toLocaleString("en-US");
+  };
+  const parseCompactionThresholdInput = (raw, maxContextTokens) => {
+    var cleaned = String(raw ?? "")
+      .trim()
+      .replace(/[,_\s]+/g, "");
+    if (!cleaned) {
+      return { kind: "reset", tokens: 0 };
+    }
+    var match = /^(\d+(?:\.\d+)?)(k|m)?$/i.exec(cleaned);
+    if (!match) {
+      return { kind: "invalid", tokens: 0 };
+    }
+    var num = Number(match[1]);
+    if (!Number.isFinite(num) || num <= 0) {
+      return { kind: "invalid", tokens: 0 };
+    }
+    var suffix = (match[2] || "").toLowerCase();
+    var mult = suffix === "m" ? 1000000 : suffix === "k" ? 1000 : 1;
+    var tokens = Math.round(num * mult);
+    if (tokens < 1000) {
+      return { kind: "invalid", tokens: 0 };
+    }
+    if (maxContextTokens > 0 && tokens > maxContextTokens) {
+      tokens = maxContextTokens;
+    }
+    return { kind: "value", tokens: tokens };
+  };
+  const getCompactionDropdownPresets = (model) => {
+    var maxCtx = Number(model?.maxContextTokens ?? 0);
+    var defaultTh = Number(model?.defaultCompactionThreshold ?? 0);
+    if (maxCtx >= 1000000) {
+      return ONE_MILLION_COMPACTION_PRESETS;
+    }
+    return SMALL_MODEL_COMPACTION_PRESETS.filter(
+      (preset) => preset < maxCtx && preset !== defaultTh
+    );
+  };
+  const ModelCompactionRow = ({ model: model, onChangeThreshold: onChangeThreshold }) => {
+    var maxCtx = Number(model?.maxContextTokens ?? 0),
+      maxOut = Number(model?.maxOutputTokens ?? 0),
+      defaultTh = Number(model?.defaultCompactionThreshold ?? 0),
+      customTh = Number(model?.customCompactionThreshold ?? 0),
+      effectiveTh = Number(model?.effectiveCompactionThreshold ?? defaultTh),
+      presets = React.useMemo(() => getCompactionDropdownPresets(model), [model]),
+      isPresetMatch = customTh > 0 && presets.includes(customTh),
+      selectValue = customTh <= 0 ? "default" : isPresetMatch ? String(customTh) : "custom",
+      dropdownOptions = React.useMemo(() => {
+        var opts = ["default", ...presets.map((p) => String(p))];
+        if (!isPresetMatch && customTh > 0) {
+          opts.push("custom");
+        }
+        return opts;
+      }, [presets, isPresetMatch, customTh]),
+      resolveDropdownLabel = React.useCallback(
+        (opt) => {
+          if (opt === "default") {
+            return `Default (${formatCompactCompactionTokens(defaultTh)})`;
+          }
+          if (opt === "custom") {
+            return `Custom (${formatCompactCompactionTokens(customTh)})`;
+          }
+          return formatCompactCompactionTokens(Number(opt));
+        },
+        [defaultTh, customTh]
+      ),
+      [draft, setDraft] = React.useState(customTh > 0 ? String(customTh) : ""),
+      [invalid, setInvalid] = React.useState(false);
+
+    React.useEffect(() => {
+      setDraft(customTh > 0 ? String(customTh) : "");
+      setInvalid(false);
+    }, [customTh, model?.modelId]);
+
+    var commitDraft = React.useCallback(() => {
+      var parsed = parseCompactionThresholdInput(draft, maxCtx);
+      if (parsed.kind === "invalid") {
+        setInvalid(true);
+        return;
+      }
+      setInvalid(false);
+      if (parsed.kind === "reset") {
+        if (customTh > 0) {
+          onChangeThreshold(model.modelId, 0);
+        } else {
+          setDraft("");
+        }
+        return;
+      }
+      if (parsed.tokens !== customTh) {
+        onChangeThreshold(model.modelId, parsed.tokens);
+      } else {
+        setDraft(String(parsed.tokens));
+      }
+    }, [draft, maxCtx, customTh, model?.modelId, onChangeThreshold]);
+
+    return (
+      <div
+        data-testid={`model-compaction-row-${model.modelId}`}
+        className="py-2.5 px-3 w-full bg-transparent flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between"
+      >
+        <div className="min-w-0 flex-1 flex flex-col gap-0.5">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-sm font-medium text-foreground truncate">
+              {model.displayName || model.modelId}
+            </span>
+            {model.isInternal && (
+              <span className="rounded px-1.5 py-0.5 text-[10px] font-medium bg-secondary text-muted-foreground border border-border">
+                Internal
+              </span>
+            )}
+            {customTh > 0 && (
+              <span className="rounded px-1.5 py-0.5 text-[10px] font-medium bg-primary/15 text-primary border border-primary/30">
+                Custom
+              </span>
+            )}
+          </div>
+          <div
+            className="text-[11px] font-mono text-muted-foreground break-all select-all"
+            title={
+              Array.isArray(model.variantModelIds) && model.variantModelIds.length > 1
+                ? `Applies to all thinking levels: ${model.variantModelIds.join(", ")}`
+                : undefined
+            }
+          >
+            {model.modelId}
+          </div>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted-foreground mt-0.5">
+            <span>
+              {"Max context: "}
+              <span className="text-foreground font-medium">
+                {formatCompactCompactionTokens(maxCtx)}
+              </span>
+              {maxCtx > 0 && (
+                <span className="opacity-70">{` (${formatExactTokenCount(maxCtx)})`}</span>
+              )}
+            </span>
+            <span>
+              {"Max output: "}
+              <span className="text-foreground font-medium">
+                {formatCompactCompactionTokens(maxOut)}
+              </span>
+              {maxOut > 0 && (
+                <span className="opacity-70">{` (${formatExactTokenCount(maxOut)})`}</span>
+              )}
+            </span>
+            <span>
+              {"Auto-compact: "}
+              <span
+                className={
+                  customTh > 0 ? "text-primary font-medium" : "text-foreground font-medium"
+                }
+              >
+                {formatCompactCompactionTokens(effectiveTh)}
+              </span>
+              {customTh > 0 && (
+                <span className="opacity-70">
+                  {` (default ${formatCompactCompactionTokens(defaultTh)})`}
+                </span>
+              )}
+            </span>
+          </div>
+        </div>
+        <div className="shrink-0 flex flex-wrap items-center gap-1.5 sm:justify-end">
+          <SelectDropdown
+            nativeOnMobile
+            value={resolveDropdownLabel(selectValue)}
+            options={dropdownOptions}
+            displayResolver={resolveDropdownLabel}
+            onSelect={(next) => {
+              if (next === "default") {
+                onChangeThreshold(model.modelId, 0);
+                return;
+              }
+              if (next === "custom") return;
+              var numeric = Number(next);
+              if (Number.isFinite(numeric) && numeric > 0) {
+                onChangeThreshold(model.modelId, numeric);
+              }
+            }}
+            triggerClassName="normal-case h-7 min-w-[136px] text-xs py-0.5"
+          />
+          <input
+            type="text"
+            inputMode="text"
+            aria-label={`Custom auto-compaction threshold for ${model.modelId}`}
+            placeholder={`Custom (e.g. ${maxCtx >= 1000000 ? "600k" : formatCompactCompactionTokens(defaultTh)})`}
+            title={`Enter a custom token threshold (e.g. 600000 or 600k, max ${formatExactTokenCount(maxCtx)}). Clear to reset to default.`}
+            value={draft}
+            onChange={(e) => {
+              setDraft(e.target.value);
+              if (invalid) setInvalid(false);
+            }}
+            onBlur={commitDraft}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.currentTarget.blur();
+              } else if (e.key === "Escape") {
+                setDraft(customTh > 0 ? String(customTh) : "");
+                setInvalid(false);
+                e.currentTarget.blur();
+              }
+            }}
+            className={joinClassNames(
+              "h-7 w-[124px] rounded-md border bg-transparent px-2 text-xs font-mono text-foreground placeholder:text-muted-foreground/70 outline-none focus:border-primary",
+              invalid ? "border-red-500 focus:border-red-500" : "border-border"
+            )}
+          />
+          {customTh > 0 && (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-7 px-2 text-xs text-muted-foreground hover:text-foreground"
+              onClick={() => onChangeThreshold(model.modelId, 0)}
+              title="Reset to model default threshold"
+            >
+              Reset
+            </Button>
+          )}
+        </div>
+      </div>
+    );
+  };
+  const ModelCompactionSettingsSection = () => {
+    var settingsState = useSettingsState(),
+      compactionState = usePrefValueStrict("modelCompactionSettings"),
+      models = Array.isArray(compactionState?.models) ? compactionState.models : [],
+      isLoading = Boolean(compactionState?.loading) && models.length === 0,
+      [query, setQuery] = React.useState(""),
+      [showInternal, setShowInternal] = React.useState(true),
+      internalCount = React.useMemo(
+        () => models.filter((m) => Boolean(m?.isInternal)).length,
+        [models]
+      ),
+      customCount = React.useMemo(
+        () => models.filter((m) => Number(m?.customCompactionThreshold ?? 0) > 0).length,
+        [models]
+      ),
+      filteredModels = React.useMemo(() => {
+        var needle = query.trim().toLowerCase();
+        return models.filter((m) => {
+          if (!m) return false;
+          if (!showInternal && m.isInternal) return false;
+          if (!needle) return true;
+          return (
+            String(m.displayName ?? "").toLowerCase().includes(needle) ||
+            String(m.modelId ?? "").toLowerCase().includes(needle) ||
+            String(m.modelEnum ?? "").toLowerCase().includes(needle) ||
+            (Array.isArray(m.variantModelIds) &&
+              m.variantModelIds.some((vid) => String(vid ?? "").toLowerCase().includes(needle)))
+          );
+        });
+      }, [models, query, showInternal]),
+      handleChangeThreshold = React.useCallback(
+        (modelId, threshold) => {
+          settingsState.setPrefValue("modelCompactionSettings", {
+            modelId: modelId,
+            threshold: threshold,
+          });
+        },
+        [settingsState]
+      );
+
+    return (
+      <SettingsSection
+        title="Available Models & Auto-Compaction"
+        subtitle="Inspect each model's internal ID, max context, max output, and customize its auto-compaction threshold (also used by the chat context ring)."
+        count={filteredModels.length}
+      >
+        <SettingsCard>
+          <div className="py-2 px-3 flex flex-wrap items-center justify-between gap-2 bg-transparent">
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Filter models by name or internal ID..."
+              aria-label="Filter available models"
+              className="h-7 flex-1 min-w-[180px] rounded-md border border-border bg-transparent px-2.5 text-xs text-foreground placeholder:text-muted-foreground/70 outline-none focus:border-primary"
+            />
+            <div className="flex items-center gap-2 text-xs text-muted-foreground">
+              {customCount > 0 && (
+                <span className="rounded px-1.5 py-0.5 text-[11px] font-medium bg-primary/15 text-primary border border-primary/30">
+                  {`${customCount} custom`}
+                </span>
+              )}
+              {internalCount > 0 && (
+                <label className="inline-flex items-center gap-1.5 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={showInternal}
+                    onChange={(e) => setShowInternal(e.target.checked)}
+                    className="accent-primary cursor-pointer"
+                  />
+                  <span>{`Show internal (${internalCount})`}</span>
+                </label>
+              )}
+            </div>
+          </div>
+          {isLoading ? (
+            <div className="flex items-center justify-center py-8 w-full bg-transparent">
+              <LoadingSpinner className="h-6 w-6 text-muted-foreground" />
+            </div>
+          ) : filteredModels.length === 0 ? (
+            <div className="text-secondary-foreground text-sm py-4 px-3">
+              {models.length === 0
+                ? "No available models loaded yet. Sign in or click Refresh above."
+                : "No models match your filter."}
+            </div>
+          ) : (
+            filteredModels.map((model) => (
+              <ModelCompactionRow
+                key={model.modelId}
+                model={model}
+                onChangeThreshold={handleChangeThreshold}
+              />
+            ))
+          )}
+        </SettingsCard>
+      </SettingsSection>
+    );
+  };
   ModelsSettingsPage = ({ isActive: isActive }) => {
     var recordError = useRecordError(),
+      settingsState = useSettingsState(),
       selector = useSelector(selectUserStatus),
       cloudCodeService = useCloudCodeService(),
       ref = React.useRef(0),
@@ -14687,9 +15027,13 @@ export function __initModule() {
               setQuotaGroups(undefined);
             }
             fetchQuotaAndCredits(forceRefresh);
+            settingsState.setPrefValue("modelCompactionSettings", {
+              type: "refresh",
+              forceRefresh: Boolean(forceRefresh),
+            });
           }
         },
-        [isActive, fetchQuotaAndCredits]
+        [isActive, fetchQuotaAndCredits, settingsState]
       ),
       handleClick = React.useCallback(() => {
         refreshData(true);
@@ -14853,6 +15197,7 @@ export function __initModule() {
         ) : (
           <div className="flex flex-col gap-4">{renderQuotaSection()}</div>
         )}
+        <ModelCompactionSettingsSection />
       </SettingsPageLayout>
     );
   };
@@ -21729,17 +22074,15 @@ export function __initModule() {
   };
   MobileSettingsView = () => {
     var dispatch = useDispatch(),
-      navItems = useFeatureManager().settings.isScreenVisible("Provide Feedback"),
       {
         sharedNavItems: sharedNavItems,
         globalScreens: globalScreens,
         workspaces: workspaces,
         showWorkspacesSection: showWorkspacesSection,
       } = useSettingsNavigationItems();
-    navItems = [
+    var navItems = [
       ...sharedNavItems.filter((item) => item !== "Account"),
       ...globalScreens,
-      ...(navItems ? ["Provide Feedback"] : []),
     ];
     var slidingPanelStack = useSlidingPanelStack(true),
       length = slidingPanelStack.path.length,
@@ -24162,38 +24505,6 @@ export function __initModule() {
             </>
           )}
           <div className="flex-1" />
-          {showFeedbackScreen && (
-            <SettingsNavItem
-              text="Provide Feedback"
-              label={getSettingsScreenLabel("Provide Feedback")}
-              onClick={() => {
-                dispatch(setActiveScreen("Provide Feedback"));
-              }}
-              isActive={noWorkspaceSelected && selector === "Provide Feedback"}
-              rightAction={
-                showDebugBundle ? (
-                  <>
-                    <button
-                      type="button"
-                      aria-label="Upload Debug Bundle"
-                      data-tooltip-id={id}
-                      data-testid="settings-upload-debug-bundle-button"
-                      onClick={(event) => {
-                        event.stopPropagation();
-                        setIsOpen(true);
-                      }}
-                      className="flex items-center justify-center w-6 h-6 rounded-md text-secondary-foreground hover:bg-sidebar-secondary hover:text-foreground transition-all cursor-pointer border-none bg-transparent"
-                    >
-                      <SymbolIcon name="upload" size={16} />
-                    </button>
-                    <CompactTooltipBaseUi id={id} place="right">
-                      Upload Debug Bundle
-                    </CompactTooltipBaseUi>
-                  </>
-                ) : undefined
-              }
-            />
-          )}
           {versionInfo && <SettingsVersionBadge versionInfo={versionInfo} />}
         </div>
         {showAccountNav && (
@@ -24764,6 +25075,13 @@ export function __initModule() {
                             <BrowserSettingsPage />
                           </div>
                         )}
+                        <div
+                          style={{
+                            display: screen === "Bypass" ? "block" : "none",
+                          }}
+                        >
+                          <BypassSettingsPage />
+                        </div>
                         <div
                           style={{
                             display: screen === "App" ? "block" : "none",

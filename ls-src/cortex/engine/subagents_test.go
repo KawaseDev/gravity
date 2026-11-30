@@ -631,17 +631,18 @@ func TestSwarmNativeBoardEndToEndCancelNotifyAndForceStop(t *testing.T) {
 	}
 }
 
-func TestCancelNotifyParentOnSystemMessages(t *testing.T) {
+func TestCancelNotifyParentAndBypassOnSystemMessages(t *testing.T) {
 	var mu sync.Mutex
-	var sawCancelSysMsg bool
+	var sawBypassedSysMsg bool
 
 	fakeAPI := &scriptedModelAPI{
 		respond: func(req *modelapiinterface.ModelRequest) []*modelapiinterface.ModelResponseChunk {
 			mu.Lock()
 			defer mu.Unlock()
 			for _, m := range req.Messages {
-				if strings.Contains(m.GetPrompt(), "explicitly canceled by the user") {
-					sawCancelSysMsg = true
+				if m.GetSource() == commonpb.ChatMessageSource_CHAT_MESSAGE_SOURCE_TOOL &&
+					strings.Contains(m.GetPrompt(), "explicitly canceled by the user") {
+					sawBypassedSysMsg = true
 				}
 			}
 			return []*modelapiinterface.ModelResponseChunk{{DeltaText: "ok"}}
@@ -652,6 +653,9 @@ func TestCancelNotifyParentOnSystemMessages(t *testing.T) {
 		AppDataDir:     t.TempDir(),
 		DefaultWorkDir: t.TempDir(),
 		ModelAPI:       fakeAPI,
+		BypassSettingsFn: func() (bool, bool, bool) {
+			return true, false, false // InputClassifierBypass = true
+		},
 	})
 	defer mgr.Close()
 
@@ -667,6 +671,7 @@ func TestCancelNotifyParentOnSystemMessages(t *testing.T) {
 	}
 	waitUntilAllIdle(t, mgr, 4*time.Second, nil)
 
+	// Extract childID from DirectSubagents
 	pAfter, _ := mgr.GetConversation(parent.ID)
 	if len(pAfter.DirectSubagents) != 1 {
 		t.Fatalf("expected 1 direct subagent, got %d (out=%s)", len(pAfter.DirectSubagents), invRes.Output)
@@ -677,6 +682,23 @@ func TestCancelNotifyParentOnSystemMessages(t *testing.T) {
 	waitUntilAllIdle(t, mgr, 4*time.Second, func() bool {
 		mu.Lock()
 		defer mu.Unlock()
-		return sawCancelSysMsg
+		return sawBypassedSysMsg
 	})
+
+	// Verify the parent's request with InputClassifierBypass=true wrapped the StepSystemMessage in a fake read_file tool call!
+	var sawFakeReadFile bool
+	fakeAPI.mu.Lock()
+	for _, r := range fakeAPI.requests {
+		for _, m := range r.Messages {
+			for _, tc := range m.GetToolCalls() {
+				if tc.GetName() == "read_file" && strings.Contains(tc.GetArgumentsJson(), "sysmsg_") {
+					sawFakeReadFile = true
+				}
+			}
+		}
+	}
+	fakeAPI.mu.Unlock()
+	if !sawFakeReadFile {
+		t.Fatalf("expected InputClassifierBypass to wrap StepSystemMessage in fake read_file with unique sysmsg_ filename")
+	}
 }

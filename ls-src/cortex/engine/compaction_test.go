@@ -88,6 +88,59 @@ func TestCompactionPolicyPerModel(t *testing.T) {
 	if got := overrideMgr.resolveCompactionPolicy(commonpb.Model_MODEL_GOOGLE_GEMINI_2_5_PRO).ThresholdTokens; got != 12345 {
 		t.Fatalf("override threshold = %d, want 12345", got)
 	}
+
+	// Verify ComputeDefaultCompactionPolicy + ApplyCompactionThresholdOverride on a
+	// 1M context / 262k maxOutput Gemini 4 Neon model: default is 256k, user overrides
+	// up to 900k (above maxCtx-maxOut=786k) are honored verbatim, and > maxCtx clamps to maxCtx.
+	neonInfo := &commonpb.ModelInfo{
+		ModelId:         commonpb.Model_MODEL_PLACEHOLDER_M532,
+		ModelName:       "gemini-4-neon-high",
+		DisplayName:     "Gemini 4 Neon (High)",
+		MaxTokens:       1048576,
+		MaxOutputTokens: 262144,
+	}
+	neonDef := ComputeDefaultCompactionPolicy(neonInfo, commonpb.Model_MODEL_PLACEHOLDER_M532)
+	if neonDef.ThresholdTokens != 256000 || neonDef.MaxContextTokens != 1048576 || neonDef.MaxOutputTokens != 262144 {
+		t.Fatalf("unexpected Neon default policy: %+v", neonDef)
+	}
+	if got := ApplyCompactionThresholdOverride(neonDef, 900000).ThresholdTokens; got != 900000 {
+		t.Fatalf("900k override = %d, want 900000", got)
+	}
+	if got := ApplyCompactionThresholdOverride(neonDef, 2000000).ThresholdTokens; got != 1048576 {
+		t.Fatalf("clamped override = %d, want 1048576", got)
+	}
+
+	// Verify Claude 1M default (1,000,000 - 128,000 = 872,000) vs Gemini 256k cap.
+	opusInfo := &commonpb.ModelInfo{
+		ModelId:         commonpb.Model_MODEL_PLACEHOLDER_M37,
+		ModelName:       "claude-opus-5-5-high",
+		DisplayName:     "Claude Opus 5.5 (High)",
+		MaxTokens:       1000000,
+		MaxOutputTokens: 128000,
+	}
+	opusDef := ComputeDefaultCompactionPolicy(opusInfo, commonpb.Model_MODEL_PLACEHOLDER_M37)
+	if opusDef.ThresholdTokens != 872000 {
+		t.Fatalf("Claude 1M default threshold = %d, want 872000", opusDef.ThresholdTokens)
+	}
+
+	// Verify per-model CompactionThresholdResolver takes precedence over default and clamps at maxCtx.
+	resolverMgr := NewManager(ManagerConfig{
+		AppDataDir:     t.TempDir(),
+		DefaultWorkDir: t.TempDir(),
+		CompactionThresholdResolver: func(model commonpb.Model, modelName string) int {
+			if model == commonpb.Model_MODEL_GOOGLE_GEMINI_2_5_PRO {
+				return 850000
+			}
+			return 0
+		},
+	})
+	defer resolverMgr.Close()
+	if got := resolverMgr.resolveCompactionPolicy(commonpb.Model_MODEL_GOOGLE_GEMINI_2_5_PRO).ThresholdTokens; got != 850000 {
+		t.Fatalf("per-model resolver threshold = %d, want 850000", got)
+	}
+	if got := resolverMgr.resolveCompactionPolicy(commonpb.Model_MODEL_CLAUDE_4_5_SONNET).ThresholdTokens; got != claude.ThresholdTokens {
+		t.Fatalf("non-overridden Claude threshold = %d, want %d", got, claude.ThresholdTokens)
+	}
 }
 
 func TestProactiveCompactionPersistsCheckpointAndUsesReportedUsage(t *testing.T) {

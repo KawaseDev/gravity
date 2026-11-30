@@ -106,7 +106,7 @@ func StartServer(ctx context.Context, cfg *LanguageServerConfig, opts ServeOptio
 	}
 	appDataRel := cfg.AppDataDir
 	if appDataRel == "" {
-		appDataRel = "antigravity"
+		appDataRel = "gravity"
 	}
 	appDataDir := appDataRel
 	if !filepath.IsAbs(appDataDir) {
@@ -291,11 +291,13 @@ func StartServer(ctx context.Context, cfg *LanguageServerConfig, opts ServeOptio
 		CodeAssistClient:          clients.codeAssistClient,
 		MCPHub:                    mcpHub,
 		BrowserBroker:             s.rt.browserBroker,
-		EnableSwarmTools:          opts.EnableSwarmTools,
-		CompactionThresholdTokens: opts.CompactionThresholdTokens,
+		EnableSwarmTools:            opts.EnableSwarmTools,
+		CompactionThresholdTokens:   opts.CompactionThresholdTokens,
+		CompactionThresholdResolver: s.modelCompactionThreshold,
 		DiscoverCustomizationsFn: func(dctx context.Context, workspaces []string) customizations.DiscoveryResult {
 			return s.discoverAllCustomizations(dctx, workspaces)
 		},
+		BypassSettingsFn: s.bypassSettings,
 		ProjectIDResolver: func(workspacePaths []string) (string, string) {
 			return s.matchProjectByWorkspacePaths(workspacePaths)
 		},

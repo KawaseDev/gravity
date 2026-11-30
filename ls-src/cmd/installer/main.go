@@ -19,9 +19,9 @@ import (
 )
 
 var (
-	appName    = "Antigravity"
+	appName    = "Gravity"
 	appVersion = "2.34.0"
-	appUserID  = "com.google.antigravity"
+	appUserID  = "com.gravity.desktop"
 )
 
 type installOptions struct {
@@ -58,15 +58,15 @@ func parseArgs(args []string) installOptions {
 		}
 	}
 
-	fs := flag.NewFlagSet("antigravity-setup", flag.ContinueOnError)
+	fs := flag.NewFlagSet("gravity-setup", flag.ContinueOnError)
 	var opts installOptions
 	fs.StringVar(&opts.installDir, "install-dir", "", "Target installation directory")
 	fs.StringVar(&opts.payloadPath, "payload", "", "Optional external zip payload path (defaults to embedded self-extracting payload)")
 	fs.BoolVar(&opts.silent, "silent", false, "Run silently without interactive prompts")
-	fs.BoolVar(&opts.uninstall, "uninstall", false, "Uninstall Antigravity from the target directory")
-	fs.BoolVar(&opts.noLaunch, "no-launch", false, "Do not launch Antigravity after installation")
+	fs.BoolVar(&opts.uninstall, "uninstall", false, "Uninstall Gravity from the target directory")
+	fs.BoolVar(&opts.noLaunch, "no-launch", false, "Do not launch Gravity after installation")
 	fs.BoolVar(&opts.noShortcuts, "no-shortcuts", false, "Skip creating Start Menu and Desktop shortcuts")
-	fs.BoolVar(&opts.noRegistry, "no-registry", false, "Skip registering Add/Remove Programs and antigravity:// protocol")
+	fs.BoolVar(&opts.noRegistry, "no-registry", false, "Skip registering Add/Remove Programs and gravity:// protocol")
 	_ = fs.Parse(norm)
 
 	if opts.installDir == "" && nsisDir != "" {
@@ -76,7 +76,7 @@ func parseArgs(args []string) installOptions {
 		if opts.uninstall {
 			if exe, err := os.Executable(); err == nil {
 				dir := filepath.Dir(exe)
-				if _, serr := os.Stat(filepath.Join(dir, "Antigravity.exe")); serr == nil {
+				if _, serr := os.Stat(filepath.Join(dir, "Gravity.exe")); serr == nil {
 					opts.installDir = dir
 				}
 			}
@@ -157,7 +157,7 @@ func runInstall(opts installOptions) error {
 		}
 	}
 
-	mainExe := filepath.Join(installDir, "Antigravity.exe")
+	mainExe := filepath.Join(installDir, "Gravity.exe")
 	iconPath := filepath.Join(installDir, "resources", "app", "icon.ico")
 	if _, err := os.Stat(iconPath); err != nil {
 		iconPath = mainExe

@@ -42,7 +42,7 @@ func defaultAppDataDir() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return filepath.Join(base, "antigravity"), nil
+	return filepath.Join(base, "gravity"), nil
 }
 
 // metadataStdin overrides os.Stdin for unit tests of setUpMetadataProvider.

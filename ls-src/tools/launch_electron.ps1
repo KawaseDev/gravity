@@ -102,7 +102,7 @@ if ($needElectronInstall) {
     }
     $deps["electron"] = "^$requiredElectronMajor.0.0"
     $rtPkg = [ordered]@{
-        name         = "antigravity-electron-runtime"
+        name         = "gravity-electron-runtime"
         private      = $true
         dependencies = $deps
     }
@@ -140,17 +140,19 @@ foreach ($asset in @("package.json", "icon.ico", "icon.png", "trayTemplate.png",
 New-Item -ItemType Directory -Force -Path $UserDataDir | Out-Null
 
 # 3. Embed icon.ico directly into our isolated electron.exe PE resources (keeping the filename
-#    electron.exe so Electron keeps app.isPackaged = false, preserving antigravity-dev isolation,
-#    node_modules resolution, and CODEIUM_LANGUAGE_SERVER_BIN while showing the Antigravity logo
+#    electron.exe so Electron keeps app.isPackaged = false, preserving gravity-dev isolation,
+#    node_modules resolution, and CODEIUM_LANGUAGE_SERVER_BIN while showing the Gravity logo
 #    on Windows taskbar, Alt-Tab, and window titlebars).
 $launchExe = $electronExe
 $icoSrc = Join-Path $appDir "icon.ico"
 if (Test-Path $icoSrc) {
     $distDir = Split-Path -Parent $electronExe
     $origExe = Join-Path $distDir "electron.orig.exe"
-    $staleBranded = Join-Path $distDir "Antigravity.exe"
-    if (Test-Path $staleBranded) {
-        Remove-Item -Force $staleBranded -ErrorAction SilentlyContinue
+    foreach ($staleName in @("Antigravity.exe", "Gravity.exe")) {
+        $staleBranded = Join-Path $distDir $staleName
+        if (Test-Path $staleBranded) {
+            Remove-Item -Force $staleBranded -ErrorAction SilentlyContinue
+        }
     }
     if (-not (Test-Path $origExe)) {
         Copy-Item -Force $electronExe $origExe

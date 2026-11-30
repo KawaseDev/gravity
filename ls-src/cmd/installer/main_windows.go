@@ -89,7 +89,7 @@ func registerWindowsIntegration(installDir, mainExe, iconPath, uninstallExe stri
 	cmds := [][]string{
 		{"add", uninstallKey, "/v", "DisplayName", "/t", "REG_SZ", "/d", appName, "/f"},
 		{"add", uninstallKey, "/v", "DisplayVersion", "/t", "REG_SZ", "/d", appVersion, "/f"},
-		{"add", uninstallKey, "/v", "Publisher", "/t", "REG_SZ", "/d", "Google", "/f"},
+		{"add", uninstallKey, "/v", "Publisher", "/t", "REG_SZ", "/d", "Gravity", "/f"},
 		{"add", uninstallKey, "/v", "InstallLocation", "/t", "REG_SZ", "/d", installDir, "/f"},
 		{"add", uninstallKey, "/v", "DisplayIcon", "/t", "REG_SZ", "/d", iconPath, "/f"},
 		{"add", uninstallKey, "/v", "UninstallString", "/t", "REG_SZ", "/d", fmt.Sprintf(`"%s" -uninstall`, uninstallExe), "/f"},
@@ -97,11 +97,11 @@ func registerWindowsIntegration(installDir, mainExe, iconPath, uninstallExe stri
 		{"add", uninstallKey, "/v", "EstimatedSize", "/t", "REG_DWORD", "/d", estKB, "/f"},
 		{"add", uninstallKey, "/v", "NoModify", "/t", "REG_DWORD", "/d", "1", "/f"},
 		{"add", uninstallKey, "/v", "NoRepair", "/t", "REG_DWORD", "/d", "1", "/f"},
-		// Register antigravity:// URL protocol handler
-		{"add", `HKCU\Software\Classes\antigravity`, "/ve", "/t", "REG_SZ", "/d", "URL:Antigravity Protocol", "/f"},
-		{"add", `HKCU\Software\Classes\antigravity`, "/v", "URL Protocol", "/t", "REG_SZ", "/d", "", "/f"},
-		{"add", `HKCU\Software\Classes\antigravity\DefaultIcon`, "/ve", "/t", "REG_SZ", "/d", fmt.Sprintf(`"%s",0`, iconPath), "/f"},
-		{"add", `HKCU\Software\Classes\antigravity\shell\open\command`, "/ve", "/t", "REG_SZ", "/d", fmt.Sprintf(`"%s" "%%1"`, mainExe), "/f"},
+		// Register gravity:// URL protocol handler
+		{"add", `HKCU\Software\Classes\gravity`, "/ve", "/t", "REG_SZ", "/d", "URL:Gravity Protocol", "/f"},
+		{"add", `HKCU\Software\Classes\gravity`, "/v", "URL Protocol", "/t", "REG_SZ", "/d", "", "/f"},
+		{"add", `HKCU\Software\Classes\gravity\DefaultIcon`, "/ve", "/t", "REG_SZ", "/d", fmt.Sprintf(`"%s",0`, iconPath), "/f"},
+		{"add", `HKCU\Software\Classes\gravity\shell\open\command`, "/ve", "/t", "REG_SZ", "/d", fmt.Sprintf(`"%s" "%%1"`, mainExe), "/f"},
 	}
 	for _, args := range cmds {
 		cmd := exec.Command("reg.exe", args...)
@@ -115,7 +115,7 @@ func registerWindowsIntegration(installDir, mainExe, iconPath, uninstallExe stri
 func unregisterWindowsIntegration() {
 	for _, key := range []string{
 		`HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\` + appName,
-		`HKCU\Software\Classes\antigravity`,
+		`HKCU\Software\Classes\gravity`,
 	} {
 		_ = exec.Command("reg.exe", "delete", key, "/f").Run()
 	}

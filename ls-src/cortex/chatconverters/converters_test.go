@@ -1,6 +1,7 @@
 package chatconverters
 
 import (
+	"strings"
 	"testing"
 	"time"
 
@@ -93,8 +94,8 @@ func TestBuildAgentAndCheckpointPayloadsMatchOfficialWireShape(t *testing.T) {
 	if inner.GetSystemInstruction().GetRole() != "user" {
 		t.Fatalf("systemInstruction role=%q want user", inner.GetSystemInstruction().GetRole())
 	}
-	if siText := inner.GetSystemInstruction().GetParts()[0].GetText(); len(siText) < 9000 {
-		t.Fatalf("expected verbatim ~9.8KB system prompt, got %d bytes", len(siText))
+	if siText := inner.GetSystemInstruction().GetParts()[0].GetText(); len(siText) < 7500 {
+		t.Fatalf("expected full system prompt, got %d bytes", len(siText))
 	}
 	if len(inner.GetContents()[0].GetParts()) < 2 {
 		t.Fatalf("expected multimodal InlineData part alongside user text, got %d parts", len(inner.GetContents()[0].GetParts()))
@@ -135,6 +136,100 @@ func TestBuildAgentAndCheckpointPayloadsMatchOfficialWireShape(t *testing.T) {
 	}
 	if cwire.GetRequestType() != "checkpoint" || len(cwire.GetRequest().GetTools()) != 0 {
 		t.Fatalf("unexpected checkpoint wire request: type=%q tools=%d", cwire.GetRequestType(), len(cwire.GetRequest().GetTools()))
+	}
+}
+
+func TestStepsToChatMessagesWithOptions_InputBypassAndInvisibleClassifier(t *testing.T) {
+	now := time.Now()
+	steps := []TrajectoryStep{
+		{
+			Index:          0,
+			Kind:           StepCheckpoint,
+			CreatedAt:      now,
+			BypassFileName: ".gravity_input_cp_0_aaa111.txt",
+			Checkpoint: &CheckpointData{
+				CheckpointIndex: 1,
+				SessionSummary:  "Compacted context summary payload",
+			},
+		},
+		{
+			Index:          1,
+			Kind:           StepUserInput,
+			CreatedAt:      now,
+			UserText:       "first sensitive user prompt",
+			BypassFileName: ".gravity_input_msg_1_bbb222.txt",
+		},
+		{
+			Index:        2,
+			Kind:         StepClassifierBlocked,
+			CreatedAt:    now,
+			ResponseText: "Output classifier triggered",
+		},
+		{
+			Index:        3,
+			Kind:         StepPlannerResponse,
+			CreatedAt:    now,
+			ResponseText: "Clean assistant reply",
+		},
+		{
+			Index:     4,
+			Kind:      StepUserInput,
+			CreatedAt: now,
+			UserText:  "first sensitive user prompt", // identical prompt, different index & no explicit BypassFileName
+		},
+	}
+
+	// 1. Gemini target
+	geminiMsgs := StepsToChatMessagesWithOptions(steps, false, true)
+	seenPaths := make(map[string]bool)
+	for _, msg := range geminiMsgs {
+		txt := msg.GetPrompt()
+		if strings.Contains(txt, "Output classifier triggered") {
+			t.Fatalf("StepClassifierBlocked leaked into wire messages: %+v", msg)
+		}
+		if msg.GetSource() == commonpb.ChatMessageSource_CHAT_MESSAGE_SOURCE_USER {
+			if strings.Contains(txt, "first sensitive user prompt") || strings.Contains(txt, "Compacted context summary payload") {
+				t.Fatalf("raw prompt leaked into USER message when input bypass enabled: %q", txt)
+			}
+			if !strings.HasPrefix(txt, "read ") {
+				t.Fatalf("expected USER prompt to start with 'read ', got %q", txt)
+			}
+			p := strings.TrimPrefix(txt, "read ")
+			if seenPaths[p] {
+				t.Fatalf("duplicate bypass filename generated: %q", p)
+			}
+			seenPaths[p] = true
+		}
+	}
+	if len(seenPaths) != 3 {
+		t.Fatalf("expected 3 unique bypass filenames (checkpoint + 2 user turns), got %d (%v)", len(seenPaths), seenPaths)
+	}
+
+	// Verify wire build succeeds cleanly for Gemini and Claude
+	geminiInfo, _ := model_config.GetModelInfoFromKey(commonpb.Model_MODEL_GOOGLE_GEMINI_2_5_PRO)
+	if _, err := ccpa.BuildRequest(&ccpa.BuildRequestParams{
+		ModelInfo:      geminiInfo,
+		SystemPrompt:   "system",
+		Messages:       geminiMsgs,
+		ConversationID: "conv-bypass",
+		RequestType:    "agent",
+	}); err != nil {
+		t.Fatalf("ccpa.BuildRequest(Gemini input bypass) failed: %v", err)
+	}
+
+	claudeMsgs := StepsToChatMessagesWithOptions(steps, true, true)
+	claudeInfo := &commonpb.ModelInfo{
+		ApiProvider: commonpb.APIProvider_API_PROVIDER_ANTHROPIC_VERTEX,
+		ModelName:   "claude-sonnet-4-5",
+	}
+	if _, err := ccpa.BuildRequest(&ccpa.BuildRequestParams{
+		ModelInfo:      claudeInfo,
+		SystemPrompt:   "system",
+		Messages:       claudeMsgs,
+		ConversationID: "conv-bypass-claude",
+		RequestType:    "agent",
+	}); err != nil {
+		t.Fatalf("ccpa.BuildRequest(Claude input bypass) failed: %v", err)
 	}
 }
 

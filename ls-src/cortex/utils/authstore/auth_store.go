@@ -188,7 +188,7 @@ func pluginFallbackPath() (string, error) {
 	if err != nil {
 		return "", fmt.Errorf("cannot determine user config dir for secret storage: %w", err)
 	}
-	return filepath.Join(dir, "antigravity", "plugin-secrets.json"), nil
+	return filepath.Join(dir, "gravity", "plugin-secrets.json"), nil
 }
 
 // fileLocks shares a per-cleaned-path mutex across fileStore instances.

@@ -8,12 +8,12 @@ import (
 )
 
 func TestInstallerParseArgsAndZipExtraction(t *testing.T) {
-	opts := parseArgs([]string{"/S", `/D=C:\Custom\Antigravity`, "-no-launch", "-no-shortcuts", "-no-registry"})
+	opts := parseArgs([]string{"/S", `/D=C:\Custom\Gravity`, "-no-launch", "-no-shortcuts", "-no-registry"})
 	if !opts.silent || !opts.noLaunch || !opts.noShortcuts || !opts.noRegistry {
 		t.Fatalf("unexpected parsed flags: %+v", opts)
 	}
-	if opts.installDir != `C:\Custom\Antigravity` {
-		t.Fatalf("installDir = %q, want C:\\Custom\\Antigravity", opts.installDir)
+	if opts.installDir != `C:\Custom\Gravity` {
+		t.Fatalf("installDir = %q, want C:\\Custom\\Gravity", opts.installDir)
 	}
 
 	// Create a valid payload zip and verify extraction.
@@ -24,10 +24,10 @@ func TestInstallerParseArgsAndZipExtraction(t *testing.T) {
 		t.Fatal(err)
 	}
 	zw := zip.NewWriter(zf)
-	w1, _ := zw.Create("Antigravity.exe")
+	w1, _ := zw.Create("Gravity.exe")
 	_, _ = w1.Write([]byte("MZfake-exe"))
 	w2, _ := zw.Create("resources/web/index.html")
-	_, _ = w2.Write([]byte("<html>Antigravity</html>"))
+	_, _ = w2.Write([]byte("<html>Gravity</html>"))
 	if err := zw.Close(); err != nil {
 		t.Fatal(err)
 	}
@@ -41,7 +41,7 @@ func TestInstallerParseArgsAndZipExtraction(t *testing.T) {
 	if files != 2 || total == 0 {
 		t.Fatalf("files=%d total=%d, want 2 files", files, total)
 	}
-	if got, err := os.ReadFile(filepath.Join(dest, "resources", "web", "index.html")); err != nil || string(got) != "<html>Antigravity</html>" {
+	if got, err := os.ReadFile(filepath.Join(dest, "resources", "web", "index.html")); err != nil || string(got) != "<html>Gravity</html>" {
 		t.Fatalf("extracted index.html mismatch: got=%q err=%v", string(got), err)
 	}
 

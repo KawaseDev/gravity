@@ -83,7 +83,7 @@ func defaultNeedsAuthCachePath() string {
 	if err != nil {
 		return ""
 	}
-	return filepath.Join(dir, "antigravity", "needs-auth-cache.json")
+	return filepath.Join(dir, "gravity", "needs-auth-cache.json")
 }
 
 // orig: google3/third_party/jetski/cortex/command/sandboxproxy/sandboxproxy.(*needsAuthCache).load @0x141453ca0 pclntab_size=1056 conf=high

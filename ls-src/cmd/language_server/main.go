@@ -68,7 +68,7 @@ func main() {
 	disableUnleash := flag.Bool("disable_unleash", false, "Whether to disable Unleash")
 	useSnapshotMendel := flag.Bool("use_snapshot_mendelfp", false, "Use embedded Mendel snapshot")
 
-	appDataDir := flag.String("app_data_dir", "antigravity", "Path where application data is stored, relative to GeminiDir")
+	appDataDir := flag.String("app_data_dir", "gravity", "Path where application data is stored, relative to GeminiDir")
 	geminiDir := flag.String("gemini_dir", "", "Path where Gemini files are stored")
 	configDir := flag.String("config_dir", "config", "Path where user configuration files are stored, relative to GeminiDir")
 	csrfToken := flag.String("csrf_token", "", "CSRF token for language server")

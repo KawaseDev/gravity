@@ -294,6 +294,26 @@ func buildAgentStateUpdateJSON(c *Conversation) map[string]any {
 			stepsJSON[i] = stepObj
 			lastStepType = stType
 
+		case chatconverters.StepClassifierBlocked:
+			baseMeta["completedAt"] = createdTS
+			baseMeta["source"] = "CORTEX_STEP_SOURCE_MODEL"
+			stepsJSON[i] = map[string]any{
+				"type":     "CORTEX_STEP_TYPE_ERROR_MESSAGE",
+				"status":   "CORTEX_STEP_STATUS_DONE",
+				"metadata": baseMeta,
+				"errorMessage": map[string]any{
+					"shouldShowUser":  true,
+					"shouldShowModel": false,
+					"error": map[string]any{
+						"userErrorMessage": "Output classifier triggered",
+						"shortError":       "Output classifier triggered",
+						"fullError":        "output_classifier_triggered",
+						"isBenign":         true,
+					},
+				},
+			}
+			lastStepType = "CORTEX_STEP_TYPE_ERROR_MESSAGE"
+
 		case chatconverters.StepCheckpoint:
 			baseMeta["completedAt"] = createdTS
 			baseMeta["source"] = "CORTEX_STEP_SOURCE_SYSTEM"

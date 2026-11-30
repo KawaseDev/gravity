@@ -71,7 +71,7 @@ func Discover(geminiDir, configDir string, workspaces []string) DiscoveryResult 
 	// Global roots
 	globalRoots := []string{}
 	if geminiDir != "" {
-		globalRoots = append(globalRoots, geminiDir, filepath.Join(geminiDir, "antigravity"))
+		globalRoots = append(globalRoots, geminiDir, filepath.Join(geminiDir, "gravity"))
 	}
 	if configDir != "" {
 		globalRoots = append(globalRoots, configDir)

@@ -1,6 +1,6 @@
 import { ipcMain, dialog, app, Notification, shell, systemPreferences, Menu, webContents, BrowserWindow } from "electron";
 import { UpdateState } from "./types";
-import { broadcastState, quitAndInstall, getLastState, checkForUpdates } from "./updater";
+import { getLastState } from "./updater";
 import main from "electron-log/main";
 import * as fs from "fs/promises";
 import * as fsSync from "fs";
@@ -222,11 +222,9 @@ export function registerIpcHandlers(storageManager, deps = {}) {
             .map(mapPickedPath)
             .filter((p) => p !== undefined);
     });
-    // Auto-updater
-    localOnly('updater:apply', async () => {
-        broadcastState({ type: UpdateState.Ready });
-    });
-    localOnly('updater:quit-and-install', () => quitAndInstall());
+    // Auto-updater (disabled)
+    localOnly('updater:apply', async () => {});
+    localOnly('updater:quit-and-install', () => {});
     localOnly('updater:get-state', () => {
         return getLastState();
     });
@@ -593,10 +591,8 @@ export function registerIpcHandlers(storageManager, deps = {}) {
     ipcMain.handle('window:zoom-in', (event) => zoom(event, 'in'));
     ipcMain.handle('window:zoom-out', (event) => zoom(event, 'out'));
     ipcMain.handle('window:reset-zoom', (event) => zoom(event, 'reset'));
-    // Auto-updater manual check
-    localOnly('updater:check-for-updates', () => {
-        checkForUpdates(true);
-    });
+    // Auto-updater manual check (disabled)
+    localOnly('updater:check-for-updates', () => {});
     // Safe external shell launch
     ipcMain.handle('shell:open-external', async (event, url) => {
         if (isRemoteContents(event?.sender)) {

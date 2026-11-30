@@ -5997,6 +5997,228 @@ function PermissionsPresetSelector({
     </DropdownMenu>
   );
 }
+const CONTEXT_WINDOW_USAGE_SELECTOR = {
+  selector: (state) => state?.contextWindowUsage,
+};
+function formatCompactContextTokens(n) {
+  var value = Number(n);
+  if (!Number.isFinite(value) || value <= 0) return "0";
+  if (value < 1000) return String(Math.round(value));
+  if (value < 10000) return `${(value / 1000).toFixed(1).replace(/\.0$/, "")}k`;
+  if (value < 999500) return `${Math.round(value / 1000)}k`;
+  var millions = value / 1000000;
+  var rounded = Math.round(millions * 10) / 10;
+  return `${rounded % 1 === 0 ? rounded.toFixed(0) : rounded.toFixed(1)}M`;
+}
+function inferFallbackMaxContextTokens(modelConfig) {
+  var opts = modelConfig?.contextWindowOptions;
+  if (Array.isArray(opts) && opts.length > 0) {
+    for (var i = 0; i < opts.length; i++) {
+      var candidate = Number(
+        opts[i]?.maxContextTokens ??
+          opts[i]?.maxTokens ??
+          opts[i]?.contextWindowTokens ??
+          opts[i]?.tokenLimit ??
+          0
+      );
+      if (candidate > 0) return candidate;
+    }
+  }
+  var name = `${modelConfig?.label ?? ""} ${modelConfig?.modelId ?? ""}`.toLowerCase();
+  if (name.includes("claude")) return 200000;
+  if (name.includes("gemini") || name.includes("gpt") || name.includes("o3") || name.includes("o4")) {
+    return 1048576;
+  }
+  return 200000;
+}
+function stripThinkingLabelSuffix(label) {
+  return String(label ?? "")
+    .trim()
+    .replace(/\s*\((?:xhigh|high|medium|low|minimal|thinking)\)\s*$/i, "")
+    .trim()
+    .toLowerCase();
+}
+function stripThinkingModelIdSuffix(modelId) {
+  var id = String(modelId ?? "").trim().toLowerCase();
+  var stripped = id.replace(/-(?:xhigh|high|medium|low|minimal|thinking)$/i, "");
+  if (stripped !== id && stripped.endsWith("-tiered") && stripped.length > "-tiered".length) {
+    stripped = stripped.slice(0, -"-tiered".length);
+  }
+  return stripped;
+}
+function resolveModelCompactionEntry(compactionState, modelConfig) {
+  var models = compactionState?.models;
+  if (!Array.isArray(models) || models.length === 0 || !modelConfig) {
+    return undefined;
+  }
+  var cfgModelId = String(modelConfig.modelId ?? "").trim().toLowerCase();
+  if (cfgModelId) {
+    var cfgBaseId = stripThinkingModelIdSuffix(cfgModelId);
+    var byId = models.find(
+      (m) =>
+        m &&
+        (String(m.modelId ?? "").toLowerCase() === cfgModelId ||
+          String(m.modelId ?? "").toLowerCase() === cfgBaseId ||
+          (Array.isArray(m.variantModelIds) &&
+            m.variantModelIds.some((vid) => String(vid ?? "").toLowerCase() === cfgModelId)))
+    );
+    if (byId) return byId;
+  }
+  var cfgEnumVal = Number(modelConfig.value ?? 0);
+  if (Number.isFinite(cfgEnumVal) && cfgEnumVal > 0) {
+    var byEnum = models.find(
+      (m) =>
+        m &&
+        (Number(m.modelEnumValue ?? 0) === cfgEnumVal ||
+          (Array.isArray(m.modelEnumValues) &&
+            m.modelEnumValues.some((ev) => Number(ev) === cfgEnumVal)))
+    );
+    if (byEnum) return byEnum;
+  }
+  var cfgLabel = String(modelConfig.label ?? "").trim().toLowerCase();
+  var cfgBaseLabel = stripThinkingLabelSuffix(modelConfig.label);
+  if (cfgLabel) {
+    var byLabel = models.find((m) => {
+      if (!m) return false;
+      var dn = String(m.displayName ?? "").trim().toLowerCase();
+      return dn === cfgLabel || (cfgBaseLabel && dn === cfgBaseLabel);
+    });
+    if (byLabel) return byLabel;
+  }
+  return undefined;
+}
+function inferFallbackCompactionThreshold(modelConfig, reportedMaxContextTokens) {
+  var maxCtx = Number(reportedMaxContextTokens ?? 0);
+  if (!(maxCtx > 0)) {
+    maxCtx = inferFallbackMaxContextTokens(modelConfig);
+  }
+  var name = `${modelConfig?.label ?? ""} ${modelConfig?.modelId ?? ""}`.toLowerCase();
+  var isClaude =
+    name.includes("claude") ||
+    name.includes("opus") ||
+    name.includes("sonnet") ||
+    name.includes("haiku");
+  if (isClaude) {
+    var reserve = maxCtx >= 900000 ? 128000 : 64000;
+    var avail = maxCtx - reserve;
+    return avail > 0 ? avail : Math.round(maxCtx * 0.75);
+  }
+  var nonClaudeAvail = maxCtx - 40000;
+  if (nonClaudeAvail <= 0) {
+    return maxCtx > 0 ? Math.round(maxCtx * 0.75) : 256000;
+  }
+  return Math.min(256000, nonClaudeAvail);
+}
+function ContextWindowRingIndicator({
+  conversationId: conversationId,
+  currentModelConfig: currentModelConfig,
+}) {
+  var agentStateProvider = useAgentStateProvider(conversationId),
+    usage = useObservableSelector(agentStateProvider, CONTEXT_WINDOW_USAGE_SELECTOR),
+    compactionState = usePrefValue("modelCompactionSettings"),
+    tooltipId = React.useId(),
+    usedTokens = Math.max(0, Number(usage?.estimatedTokensUsed ?? 0)),
+    modelEntry = resolveModelCompactionEntry(compactionState, currentModelConfig),
+    reportedMaxContext = Number(usage?.maxContextTokens ?? 0),
+    modelMaxContext =
+      Number(modelEntry?.maxContextTokens ?? 0) > 0
+        ? Number(modelEntry.maxContextTokens)
+        : reportedMaxContext > 0
+          ? reportedMaxContext
+          : inferFallbackMaxContextTokens(currentModelConfig),
+    compactionLimitTokens = Number(modelEntry?.effectiveCompactionThreshold ?? 0);
+  if (!(compactionLimitTokens > 0)) {
+    compactionLimitTokens = inferFallbackCompactionThreshold(
+      currentModelConfig,
+      reportedMaxContext
+    );
+  }
+  var rawRatio =
+      compactionLimitTokens > 0
+        ? Math.min(1, Math.max(0, usedTokens / compactionLimitTokens))
+        : 0,
+    usedPct = usedTokens > 0 && rawRatio < 0.01 ? 1 : Math.round(rawRatio * 100),
+    leftPct = Math.max(0, 100 - usedPct),
+    radius = 7.2,
+    circumference = 2 * Math.PI * radius,
+    visualRatio = usedTokens > 0 ? Math.min(1, Math.max(rawRatio, 0.045)) : 0,
+    dashOffset = circumference * (1 - visualRatio),
+    arcColor = usedPct >= 90 ? "#ef4444" : usedPct >= 75 ? "#f59e0b" : "currentColor",
+    arcOpacity = usedPct >= 75 ? 1 : 0.95,
+    formattedUsed = formatCompactContextTokens(usedTokens),
+    formattedLimit = formatCompactContextTokens(compactionLimitTokens),
+    formattedModelMax = formatCompactContextTokens(modelMaxContext),
+    showModelMaxNote = modelMaxContext > 0 && modelMaxContext !== compactionLimitTokens;
+  return (
+    <>
+      <span
+        role="img"
+        tabIndex={0}
+        data-testid="context-window-ring-indicator"
+        data-tooltip-id={tooltipId}
+        aria-label={`Context window: ${usedPct}% used (${leftPct}% left), ${formattedUsed} / ${formattedLimit} tokens until auto-compaction`}
+        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-secondary-foreground hover:bg-secondary hover:text-foreground transition-colors cursor-default select-none outline-none"
+      >
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 20 20"
+          aria-hidden="true"
+          className="block"
+        >
+          <circle
+            cx="10"
+            cy="10"
+            r={radius}
+            fill="none"
+            stroke="currentColor"
+            strokeOpacity="0.32"
+            strokeWidth="2.4"
+          />
+          {visualRatio > 0 && (
+            <circle
+              cx="10"
+              cy="10"
+              r={radius}
+              fill="none"
+              stroke={arcColor}
+              strokeOpacity={arcOpacity}
+              strokeWidth="2.4"
+              strokeLinecap="round"
+              strokeDasharray={circumference}
+              strokeDashoffset={dashOffset}
+              transform="rotate(-90 10 10)"
+              style={{
+                transition: "stroke-dashoffset 220ms ease, stroke 220ms ease",
+              }}
+            />
+          )}
+        </svg>
+      </span>
+      <CompactTooltipBaseUi
+        id={tooltipId}
+        place="top"
+        delayShow={80}
+        className="!rounded-xl !px-3.5 !py-2 !shadow-lg"
+      >
+        <div className="flex flex-col items-center text-center leading-[1.45] text-[12.5px] whitespace-nowrap select-none">
+          <span className="text-muted-foreground">Context window:</span>
+          <span className="text-foreground font-medium">
+            {usedPct}% used ({leftPct}% left)
+          </span>
+          <span className="text-foreground">
+            {formattedUsed} / {formattedLimit} tokens used
+          </span>
+          {showModelMaxNote && (
+            <span className="text-[11px] text-muted-foreground mt-0.5">
+              {`Auto-compact at ${formattedLimit} (model max ${formattedModelMax})`}
+            </span>
+          )}
+        </div>
+      </CompactTooltipBaseUi>
+    </>
+  );
+}
 function useHasAgentScript(conversationId) {
   var conversationAgentScript = useConversationAgentScript(conversationId),
     selector = useSelector((state) => selectAgentScriptItem(state));
@@ -10271,8 +10493,8 @@ function ComposerFooter({
         </div>
       </div>
       <div className="shrink-0 flex items-center gap-0.5">
-        {permissionsSelector}
         {contextUsageIndicator}
+        {permissionsSelector}
         <ComposerActionButtons
           isRunning={isRunning}
           canQueue={canQueue}
@@ -12146,14 +12368,6 @@ export function TitleMenuBar() {
         label: `Version ${electronNativeFeature.appVersion}`,
         onClick: () => {},
         nonSelectable: true,
-      });
-    }
-    if (electronNativeFeature?.checkForUpdates) {
-      appMenuItems.push({
-        label: "Check for Updates",
-        onClick: () => {
-          electronNativeFeature.checkForUpdates?.();
-        },
       });
     }
     return appMenuItems;
@@ -22910,7 +23124,14 @@ export function __initModule() {
                 ? React.createElement(Indicator, {
                     conversationId: conversationId,
                   })
-                : undefined
+                : !hideModelSelector && !isSideQuestion
+                  ? (
+                      <ContextWindowRingIndicator
+                        conversationId={conversationId}
+                        currentModelConfig={currentModelConfig}
+                      />
+                    )
+                  : undefined
             }
             slashCommandItems={slashCommandItems2}
             refetchSlashCommandsIfStale={refetchSlashCommandsIfStale}

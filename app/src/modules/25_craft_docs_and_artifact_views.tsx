@@ -13547,7 +13547,9 @@ export function isAppDevMode() {
   return !!window.__APP_CONFIG__?.devMode;
 }
 export function formatProductDisplayName() {
-  return getProductName()
+  var name = getProductName();
+  if (name.toLowerCase() === "antigravity") return "Gravity";
+  return name
     .split("-")
     .map((item) =>
       item.toLowerCase() === "cli" ? "CLI" : item.charAt(0).toUpperCase() + item.slice(1)
@@ -20067,7 +20069,6 @@ export function __initModule() {
         }
       };
       this.fallbackInstructionsComponent = options.fallbackInstructionsComponent;
-      checkManualUpdateStatus(this);
     }
     dispose() {
       this.disposed = true;

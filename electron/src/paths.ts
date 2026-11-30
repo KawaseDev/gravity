@@ -5,7 +5,7 @@ import os from "os";
 import { LS_LOG_FILE_NAME } from "./constants";
 export function getAppDataDirName() {
     if (!app.isPackaged) {
-        return 'antigravity-dev';
+        return 'gravity-dev';
     }
     return app.getName().toLowerCase().replace(/\s+/g, '');
 }

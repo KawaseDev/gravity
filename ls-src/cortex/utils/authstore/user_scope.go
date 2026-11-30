@@ -76,7 +76,7 @@ func scopeFilePath() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return filepath.Join(dir, "antigravity", "credential-user-scope"), nil
+	return filepath.Join(dir, "gravity", "credential-user-scope"), nil
 }
 
 // orig: google3/third_party/jetski/cortex/utils/authstore/authstore.saveScope @0x1411c98c0 pclntab_size=704 conf=high

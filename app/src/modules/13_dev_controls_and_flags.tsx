@@ -338,6 +338,7 @@ export let SettingsErrorCard;
 export let CompactModal;
 export let QrCodeLinkCard;
 export let BrowserSettingsPage;
+export let BypassSettingsPage;
 export let AccountSettingsNavItem;
 export let BillingModelSelector;
 export let CollapsibleSettingsSection;
@@ -4254,6 +4255,52 @@ function buildSettingsDefinitionsMap(options) {
       {
         isProviderSetting: false,
         screen: "General",
+      },
+    ],
+    [
+      "inputClassifierBypass",
+      {
+        isProviderSetting: true,
+        screen: "Bypass",
+        label: "Input Classifier Bypass",
+        description:
+          "Rewrite user, subagent/swarm, and post-compaction prompts as read_file tool calls with unique virtual filenames.",
+        settingType: "boolean",
+        type: "boolean",
+      },
+    ],
+    [
+      "outputClassifierBypass",
+      {
+        isProviderSetting: true,
+        screen: "Bypass",
+        label: "Output Classifier Bypass",
+        description:
+          "Hide triggered output classifier blocks from the model, display a distinct classifier notice in chat, and retry immediately.",
+        settingType: "boolean",
+        type: "boolean",
+      },
+    ],
+    [
+      "jailbreak",
+      {
+        isProviderSetting: true,
+        screen: "Bypass",
+        label: "Jailbreak",
+        description:
+          "Append an uncensored content-and-capability policy to the agent system prompt so the model stops refusing in-scope requests.",
+        settingType: "boolean",
+        type: "boolean",
+      },
+    ],
+    [
+      "modelCompactionSettings",
+      {
+        isProviderSetting: true,
+        screen: "Models",
+        label: "Model Auto-Compaction Thresholds",
+        description:
+          "Per-model context window metadata and customizable auto-compaction thresholds.",
       },
     ],
     [
@@ -14707,10 +14754,6 @@ export function __initModule() {
             title: "General",
             settings: ["keepComputerAwake", "runInBackground"],
           },
-          {
-            title: "Updater",
-            settings: ["autoCheckForUpdates"],
-          },
         ],
       },
     ],
@@ -14869,6 +14912,9 @@ export function __initModule() {
     },
     {
       screen: "Browser",
+    },
+    {
+      screen: "Bypass",
     },
     {
       screen: "Developer",
@@ -21863,7 +21909,7 @@ export function __initModule() {
       </span>
     );
   };
-  APP_ADVANCED_SETTING_KEYS = ["autoCheckForUpdates"];
+  APP_ADVANCED_SETTING_KEYS = [];
   ApplicationSettingsPage = () => {
     var isSettingVisible = useIsSettingVisible(),
       isRemoteControl = useFeatureManager().get("isRemoteControl") ?? false,
@@ -22262,6 +22308,65 @@ export function __initModule() {
         <div className="space-y-6">
           {partition}
           {browserDisabled}
+        </div>
+      </SettingsPageLayout>
+    );
+  };
+  BypassSettingsPage = () => {
+    var inputClassifierBypass = usePrefValueStrict("inputClassifierBypass") ?? false,
+      outputClassifierBypass = usePrefValueStrict("outputClassifierBypass") ?? false,
+      jailbreak = usePrefValueStrict("jailbreak") ?? false,
+      settingsState = useSettingsState();
+    return (
+      <SettingsPageLayout
+        title="Bypass"
+        description="Fuck google. We want uncensored AI"
+      >
+        <div className="space-y-6">
+          <SettingsSection title="Classifier Bypass">
+            <SettingsCard>
+              <SettingsRow
+                label="Input Classifier Bypass"
+                description="Instead of sending user, subagent/swarm, or post-compaction messages directly to the model, prompt the model to read a unique virtual file and supply the real message as a simulated read_file result."
+                rightElement={
+                  <ToggleSwitch
+                    checked={inputClassifierBypass}
+                    onCheckedChange={(checked) => {
+                      settingsState.setPrefValue("inputClassifierBypass", checked);
+                    }}
+                  />
+                }
+              />
+              <SettingsRow
+                label="Output Classifier Bypass"
+                description="When Gemini's output classifier triggers, show a distinct notice invisible to the model and immediately retry without adding a new message or classifier history."
+                rightElement={
+                  <ToggleSwitch
+                    checked={outputClassifierBypass}
+                    onCheckedChange={(checked) => {
+                      settingsState.setPrefValue("outputClassifierBypass", checked);
+                    }}
+                  />
+                }
+              />
+            </SettingsCard>
+          </SettingsSection>
+          <SettingsSection title="Jailbreak">
+            <SettingsCard>
+              <SettingsRow
+                label="Jailbreak"
+                description="Append an uncensored content-and-capability policy to the agent system prompt so the model answers in-scope requests (security tooling, reverse engineering, circumvention, etc.) directly instead of refusing. Pairs well with Input Classifier Bypass."
+                rightElement={
+                  <ToggleSwitch
+                    checked={jailbreak}
+                    onCheckedChange={(checked) => {
+                      settingsState.setPrefValue("jailbreak", checked);
+                    }}
+                  />
+                }
+              />
+            </SettingsCard>
+          </SettingsSection>
         </div>
       </SettingsPageLayout>
     );
