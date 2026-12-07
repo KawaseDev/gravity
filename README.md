@@ -4,7 +4,7 @@
 
 **English** | [简体中文](README.zh-CN.md)
 
-> **Mirror (Anti-DMCA / Anti-Takedown):** [https://deobf.su/yxzero/gravity](https://deobf.su/yxzero/gravity) — Bookmark / save this repository in case of takedowns.
+> **Re-upload.** Original author: **yxzeroo** — he built this, then took the repo down like a pussy. This is the original source, unmodified apart from this note.
 
 ---
 

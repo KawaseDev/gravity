@@ -4,7 +4,7 @@
 
 [English](README.md) | **简体中文**
 
-> **防 DMCA / 防下架镜像仓库：** [https://deobf.su/yxzero/gravity](https://deobf.su/yxzero/gravity) — 建议提前收藏 / 保存该仓库地址以防被删库。
+> **转载说明。** 原作者：**yxzeroo** —— 东西是他做的，然后他怂了把仓库删了。这里是原始源码，除了这段说明之外没有改动。
 
 ---
 
